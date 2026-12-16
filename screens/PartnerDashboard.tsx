@@ -1,4 +1,6 @@
 "use client";
+import { Users2, Share2 } from "lucide-react";
+import { PPOverview, PPLeads, PPReferral, PPEarnings, PPDocuments, PPProfile } from "@/components/partner/ProgramTabs";
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +17,7 @@ import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { credupeApi, CredupeApiError } from "@/lib/credupe-api";
 
-type Tab = "home" | "earnings" | "leaderboard" | "documents" | "profile";
+type Tab = "home" | "leads" | "referral" | "earnings" | "leaderboard" | "documents" | "profile";
 
 const LOAN_TYPE_LABEL: Record<string, string> = {
   PERSONAL_LOAN: "Personal Loan",
@@ -236,10 +238,12 @@ export default function PartnerDashboard() {
         <div className="flex gap-1 bg-muted rounded-xl p-1 w-fit mb-6 overflow-x-auto">
           {([
             { k: "home", label: "Overview", icon: TrendingUp },
-            { k: "earnings", label: "Earnings", icon: Banknote },
-            { k: "leaderboard", label: "Leaderboard", icon: Trophy },
-            { k: "documents", label: "Documents", icon: FileText },
+            { k: "leads", label: "Customers & Leads", icon: Users2 },
+            { k: "referral", label: "Referral", icon: Share2 },
+            { k: "earnings", label: "Earnings & Payouts", icon: Banknote },
+            { k: "documents", label: "Documents & Agreements", icon: FileText },
             { k: "profile", label: "Profile", icon: Building2 },
+            { k: "leaderboard", label: "Leaderboard", icon: Trophy },
           ] as const).map((t) => (
             <button
               key={t.k}
@@ -254,11 +258,13 @@ export default function PartnerDashboard() {
         </div>
 
         {/* Content */}
-        {tab === "home" && <HomeTab home={home} onNewLeadClick={() => setIsLeadModalOpen(true)} />}
-        {tab === "earnings" && <EarningsTab />}
+        {tab === "home" && <><PPOverview /><HomeTab home={home} onNewLeadClick={() => setIsLeadModalOpen(true)} /></>}
+        {tab === "leads" && <PPLeads />}
+        {tab === "referral" && <PPReferral />}
+        {tab === "earnings" && <><PPEarnings /><EarningsTab /></>}
         {tab === "leaderboard" && <LeaderboardTab />}
-        {tab === "documents" && <DocumentsTab />}
-        {tab === "profile" && <ProfileTab home={home} />}
+        {tab === "documents" && <><PPDocuments /><DocumentsTab /></>}
+        {tab === "profile" && <><PPProfile /><ProfileTab home={home} /></>}
       </div>
       <Footer />
 

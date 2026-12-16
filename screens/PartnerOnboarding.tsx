@@ -1,0 +1,64 @@
+import { useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useAuth, refreshCredupeAuth } from "@/hooks/useAuth";
+import { credupeApi } from "@/lib/credupe-api";
+import ContactOtpSteps from "@/components/partner-onboarding/ContactOtpSteps";
+import ProfileStep from "@/components/partner-onboarding/ProfileStep";
+import { KycStep, AgreementStep, BankStep } from "@/components/partner-onboarding/LaterSteps";
+import { humanize } from "@/components/ul/ul-utils";
+
+const STEPS = ["Contact Details", "Mobile OTP", "Email OTP", "Business Profile", "KYC Documents", "Agreements & E-Sign", "Bank & Review"];
+const EDITABLE = ["DRAFT", "RESUBMISSION_REQUIRED", "DOCUMENTS_PENDING", "AGREEMENT_PENDING", "BANK_VERIFICATION_PENDING"];
+
+const PartnerOnboarding = () => {
+  const { user, isReady } = useAuth();
+  const [stage, setStage] = useState(1);
+  const [state, setState] = useState<any>(null);
+  const role = (user as any)?.user_metadata?.role;
+
+  const loadState = async () => { const s = await credupeApi.partnerProgram.state(); setState(s); setStage(EDITABLE.includes(s.partner.partnerStatus) ? Math.max(4, s.partner.onboardingStage) : 8); };
+  useEffect(() => { if (isReady && role === "PARTNER") loadState().catch(() => {}); }, [isReady, role]);
+  const onSaved = (s: any) => { setState(s); setStage(stage + 1); };
+  const pct = Math.round((Math.min(stage, 8) - 1) / 7 * 100);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <div className="max-w-4xl mx-auto px-6 py-8 md:py-12 space-y-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Credupe Partner Programme</p>
+          <h1 className="text-2xl md:text-3xl font-bold mt-1">Become a referral partner</h1>
+          {!user && <p className="text-sm text-muted-foreground mt-1">Already registered? <Link to="/login" className="text-primary font-semibold" data-testid="po-login-link">Partner login</Link> to resume.</p>}
+          {state && <p className="text-sm text-muted-foreground mt-1" data-testid="po-partner-id">Partner ID <b>{state.partner.partnerCode}</b> · {humanize(state.partner.partnerStatus)}</p>}
+        </div>
+        <div data-testid="po-progress">
+          <div className="flex justify-between text-xs text-muted-foreground mb-2"><span>{stage <= 7 ? `Step ${stage} of 7 · ${STEPS[stage - 1]}` : "Submitted"}</span><span data-testid="po-progress-pct">{pct}%</span></div>
+          <div className="flex gap-1.5">{STEPS.map((s, i) => <div key={s} className={`h-1.5 flex-1 rounded-full ${i + 1 < stage || stage > 7 ? "bg-primary" : i + 1 === stage ? "bg-primary/60" : "bg-muted"}`} title={s} />)}</div>
+        </div>
+        {state?.partner.adminRemarks && EDITABLE.includes(state.partner.partnerStatus) && <p className="text-sm rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-2" data-testid="po-admin-remarks">Note from Credupe: {state.partner.adminRemarks}</p>}
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm">
+          {isReady && user && role !== "PARTNER" && <p className="text-sm text-destructive">You are signed in as a {String(role).toLowerCase()}. Log out to register as a partner.</p>}
+          {stage <= 3 && !(user && role === "PARTNER") && <ContactOtpSteps stage={stage} setStage={setStage} onCreated={() => { refreshCredupeAuth(); loadState(); }} />}
+          {state && stage === 4 && <ProfileStep state={state} onSaved={onSaved} />}
+          {state && stage === 5 && <KycStep state={state} onSaved={setState} onNext={onSaved} onBack={() => setStage(4)} />}
+          {state && stage === 6 && <AgreementStep state={state} onSaved={onSaved} onBack={() => setStage(5)} />}
+          {state && stage === 7 && <BankStep state={state} onSaved={setState} onSubmitted={loadState} onBack={() => setStage(6)} />}
+          {state && stage === 8 && (
+            <div className="text-center space-y-3 py-6" data-testid="po-submitted">
+              <CheckCircle2 className="w-12 h-12 text-primary mx-auto" />
+              <h2 className="text-xl font-bold">Application {humanize(state.partner.partnerStatus)}</h2>
+              <p className="text-sm text-muted-foreground">Our team verifies your KYC, agreements and bank details. You'll be notified once approved.</p>
+              <Link to="/partner-dashboard" className="text-primary font-semibold text-sm">Go to partner dashboard →</Link>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20"><Footer /></div>
+    </div>
+  );
+};
+
+export default PartnerOnboarding;

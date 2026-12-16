@@ -152,7 +152,8 @@ export interface Paged<T> {
   page: number;
   pageSize: number;
 }
-// BYPASS SWITCH: Set to true to use the local frontend mock for portfolio features.
+
+// BYPASS SWITCH: Set to true to use the local frontend mock for portfolio features.
 // Set to false to use the real NestJS/Hono backend endpoints.
 const USE_PORTFOLIO_MOCK = true;
 
@@ -692,6 +693,95 @@ export const credupeApi = {
     getBusinessName(code: string) {
       return request<{ businessName: string }>("GET", `/partners/public/${code}`, undefined, { auth: false });
     },
+  },
+
+  ul: {
+    purposes() { return request<any[]>("GET", "/ul/purposes", undefined, { auth: false }); },
+    lenders() { return request<any[]>("GET", "/ul/lenders", undefined, { auth: false }); },
+    consentText() { return request<{ version: string; text: string }>("GET", "/ul/consent-text", undefined, { auth: false }); },
+    referral(code: string) { return request<{ partnerCode: string; businessName: string }>("GET", `/ul/referral/${encodeURIComponent(code)}`, undefined, { auth: false }); },
+    sendOtp(mobile: string) { return request<{ mobile: string; expiresInSec: number; resendAfterSec: number; devOtp?: string }>("POST", "/ul/otp/send", { mobile }, { auth: false }); },
+    async verifyOtp(mobile: string, code: string) {
+      const res = await request<any>("POST", "/ul/otp/verify", { mobile, code }, { auth: false });
+      credupeTokens.set(res.accessToken, res.refreshToken);
+      return res;
+    },
+    createApplication(input: { purposeSlug?: string | null; ref?: string | null }) { return request<any>("POST", "/ul/applications", input); },
+    applications() { return request<any[]>("GET", "/ul/applications"); },
+    application(id: string) { return request<any>("GET", `/ul/applications/${id}`); },
+    saveBasic(id: string, input: any) { return request<any>("PUT", `/ul/applications/${id}/basic`, input); },
+    saveRequirement(id: string, input: any) { return request<any>("PUT", `/ul/applications/${id}/requirement`, input); },
+    bureau(id: string, consentTextVersion: string) { return request<any>("POST", `/ul/applications/${id}/bureau`, { consent: true, consentTextVersion }); },
+    select(id: string, offerId: string) { return request<any>("POST", `/ul/applications/${id}/select`, { offerId, shareConsent: true }); },
+    withdraw(id: string) { return request<any>("POST", `/ul/applications/${id}/withdraw`, {}); },
+    dashboard() { return request<any>("GET", "/ul/dashboard"); },
+  },
+
+  ulAdmin: {
+    me() { return request<{ adminRole: string; roles: string[] }>("GET", "/admin/ul/me"); },
+    stats(q = "") { return request<any>("GET", `/admin/ul/stats${q}`); },
+    applications(q = "") { return request<any>("GET", `/admin/ul/applications${q}`); },
+    application(id: string) { return request<any>("GET", `/admin/ul/applications/${id}`); },
+    setStatus(id: string, body: any) { return request<any>("POST", `/admin/ul/applications/${id}/status`, body); },
+    setAttribution(id: string, body: { partnerCode?: string; remarks: string }) { return request<any>("PUT", `/admin/ul/applications/${id}/attribution`, body); },
+    async download(path: string, filename: string) {
+      const resp = await fetch(`${getApiBase()}/admin/ul${path}`, { headers: { Authorization: `Bearer ${credupeTokens.getAccess() ?? ""}` } });
+      const blob = await resp.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    },
+    lenders() { return request<any[]>("GET", "/admin/ul/lenders"); },
+    createLender(body: any) { return request<any>("POST", "/admin/ul/lenders", body); },
+    updateLender(id: string, body: any) { return request<any>("PUT", `/admin/ul/lenders/${id}`, body); },
+    purposes() { return request<any[]>("GET", "/admin/ul/purposes"); },
+    createPurpose(body: any) { return request<any>("POST", "/admin/ul/purposes", body); },
+    updatePurpose(id: string, body: any) { return request<any>("PUT", `/admin/ul/purposes/${id}`, body); },
+    users() { return request<any[]>("GET", "/admin/ul/users"); },
+    createUser(body: any) { return request<any>("POST", "/admin/ul/users", body); },
+    updateUser(id: string, body: any) { return request<any>("PUT", `/admin/ul/users/${id}`, body); },
+    partners(q = "") { return request<any[]>("GET", `/admin/ul/partners${q}`); },
+    partner(id: string) { return request<any>("GET", `/admin/ul/partners/${id}`); },
+    setPartnerStatus(id: string, status: string, remarks?: string) { return request<any>("PUT", `/admin/ul/partners/${id}/status`, { status, remarks }); },
+    addPartnerRemark(id: string, remarks: string) { return request<any>("POST", `/admin/ul/partners/${id}/remarks`, { remarks }); },
+    changeRequests() { return request<any[]>("GET", "/admin/ul/change-requests"); },
+    reviewChange(id: string, action: "approve" | "reject", remarks?: string) { return request<any>("PUT", `/admin/ul/change-requests/${id}`, { action, remarks }); },
+    partnerConfig() { return request<any>("GET", "/admin/ul/partner-config"); },
+    addDocRequirement(body: any) { return request<any>("POST", "/admin/ul/partner-config/documents", body); },
+    updateDocRequirement(id: string, body: any) { return request<any>("PUT", `/admin/ul/partner-config/documents/${id}`, body); },
+    addAgreementVersion(body: any) { return request<any>("POST", "/admin/ul/partner-config/agreements", body); },
+    rateCards() { return request<any[]>("GET", "/admin/ul/rate-cards"); },
+    createRateCard(body: any) { return request<any>("POST", "/admin/ul/rate-cards", body); },
+    commissions(status = "") { return request<any[]>("GET", `/admin/ul/commissions${status ? `?status=${status}` : ""}`); },
+    setCommission(id: string, status: "APPROVED" | "REVERSED", notes?: string) { return request<any>("PUT", `/admin/ul/commissions/${id}`, { status, notes }); },
+    payoutRuns() { return request<any[]>("GET", "/admin/ul/payout-runs"); },
+    createPayoutRun() { return request<any>("POST", "/admin/ul/payout-runs", {}); },
+    updatePayoutRun(id: string, action: string, paymentReference?: string) { return request<any>("PUT", `/admin/ul/payout-runs/${id}`, { action, paymentReference }); },
+  },
+
+  partnerProgram: {
+    config(partnerType: string) { return request<any>("GET", `/partner-program/config?partnerType=${partnerType}`, undefined, { auth: false }); },
+    async create(input: { onboardingToken: string; partnerType: string; password: string }) {
+      const res = await request<any>("POST", "/partner-program/onboarding/create", input, { auth: false });
+      credupeTokens.set(res.accessToken, res.refreshToken);
+      return res;
+    },
+    state() { return request<any>("GET", "/partner-program/onboarding"); },
+    saveStep(step: number, body: any) { return request<any>("PUT", `/partner-program/onboarding/step/${step}`, body); },
+    submit() { return request<any>("POST", "/partner-program/onboarding/submit", {}); },
+    async uploadDocument(file: File, docKey: string) {
+      const pre = await request<any>("POST", "/documents/presign", { fileName: file.name, mimeType: file.type, tag: "KYC" });
+      await fetch(`${getApiBase()}${String(pre.uploadUrl).replace(/^\/api\/v1/, "")}`, { method: "PUT", headers: { "content-type": file.type, Authorization: `Bearer ${credupeTokens.getAccess() ?? ""}` }, body: file });
+      const reg = await request<any>("POST", "/documents/register", { docId: pre.docId, fileName: file.name, mimeType: file.type, sizeBytes: file.size, storageKey: pre.storageKey, tag: "KYC", documentName: docKey });
+      return reg as { id: string; fileUrl: string };
+    },
+    dashboard() { return request<any>("GET", "/partner-program/dashboard"); },
+    leads() { return request<any[]>("GET", "/partner-program/leads"); },
+    refer(body: any) { return request<any>("POST", "/partner-program/refer", body); },
+    updateLead(id: string, status: string) { return request<any>("PATCH", `/partner-program/leads/${id}`, { status }); },
+    earnings() { return request<any>("GET", "/partner-program/earnings"); },
+    documents() { return request<any>("GET", "/partner-program/documents"); },
+    profile() { return request<any>("GET", "/partner-program/profile"); },
+    requestChange(changes: any) { return request<any>("POST", "/partner-program/profile/change-request", { changes }); },
   },
 
   health() { return request<any>("GET", "/health", undefined, { auth: false }); },

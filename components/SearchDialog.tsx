@@ -3,15 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Search, ArrowRight } from "lucide-react";
 const searchIllustration = "/assets/search-illustration.png";
 const searchablePages = [
-  { label: "Personal Loan", href: "/personal-loan", category: "Loans" },
-  { label: "Home Loan", href: "/home-loan", category: "Loans" },
+  { label: "Individual Unsecured Loans", href: "/unsecured-loans", category: "Loans" },
   { label: "Education Loan", href: "/education-loan", category: "Loans" },
   { label: "Business Loan", href: "/business-loan", category: "Loans" },
-  { label: "Car Loan", href: "/car-loan", category: "Loans" },
-  { label: "Used Car Loan", href: "/used-car-loan", category: "Loans" },
-  { label: "Two Wheeler Loan", href: "/two-wheeler-loan", category: "Loans" },
-  { label: "Gold Loan", href: "/gold-loan", category: "Loans" },
-  { label: "Loan Against Property", href: "/loan-against-property", category: "Loans" },
   { label: "Micro Loan", href: "/micro-loan", category: "Loans" },
   { label: "Credit Cards", href: "/credit-cards", category: "Cards" },
   { label: "Credit Score", href: "/credit-score", category: "Credit" },
@@ -24,11 +18,10 @@ const searchablePages = [
 ];
 
 const quickLinks = [
-  { label: "Personal Loan", href: "/personal-loan" },
+  { label: "Individual Unsecured Loans", href: "/unsecured-loans" },
   { label: "Credit Score", href: "/credit-score" },
   { label: "EMI Calculator", href: "/calculators" },
   { label: "Credit Cards", href: "/credit-cards" },
-  { label: "Home Loan", href: "/home-loan" },
 ];
 
 interface SearchDialogProps {

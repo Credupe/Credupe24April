@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { credupeApi } from "@/lib/credupe-api";
 import { useToast } from "@/hooks/use-toast";
+import UlAdminPanel, { UL_ADMIN_TABS } from "@/components/admin/ul/UlAdminPanel";
 
 const AdminDashboard = () => {
   const { user, isReady } = useAuth();
@@ -21,7 +22,7 @@ const AdminDashboard = () => {
   const [persExpanded, setPersExpanded] = useState(false);
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<"ui-config" | "kyc">("ui-config");
+  const [activeTab, setActiveTab] = useState<string>("ul-overview");
 
   // Documents/KYC State
   const [docs, setDocs] = useState<any[]>([]);
@@ -185,6 +186,19 @@ const AdminDashboard = () => {
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Vertical Sidebar */}
           <div className="w-full lg:w-64 shrink-0 space-y-1">
+            {UL_ADMIN_TABS.map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setActiveTab(t.key)}
+                data-testid={`admin-tab-${t.key}`}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 border ${
+                  activeTab === t.key ? "bg-primary/10 text-primary border-primary/20 shadow-sm" : "text-muted-foreground hover:bg-muted/40 hover:text-foreground border-transparent"
+                }`}
+              >
+                <t.icon className="w-4 h-4" />
+                <span>{t.label}</span>
+              </button>
+            ))}
             <button
               onClick={() => setActiveTab("ui-config")}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 border ${
@@ -405,7 +419,7 @@ const AdminDashboard = () => {
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : activeTab === "kyc" ? (
               <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                   <div>
@@ -734,7 +748,7 @@ const AdminDashboard = () => {
                   </div>
                 )}
               </div>
-            )}
+            ) : <UlAdminPanel tab={activeTab} />}
           </div>
         </div>
       </div>

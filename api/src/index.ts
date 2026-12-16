@@ -15,6 +15,9 @@
  *   /api/v1/documents            — presign, register, mine, verify
  *   /api/v1/notifications        — list, read, read-all
  *   /api/v1/analytics            — admin/funnel, partner/summary
+ *   /api/v1/ul                   — unified Individual Unsecured Loan journey
+ *   /api/v1/admin/ul             — marketplace admin (MIS, lenders, purposes, partners, payouts)
+ *   /api/v1/partner-program      — partner onboarding (7 steps) + partner dashboard
  */
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -42,6 +45,9 @@ import partnerOnboarding from "./modules/partner-onboarding";
 import partnerDashboard from "./modules/partner-dashboard";
 import { feedback, adminFeedback } from "./modules/feedback";
 import creditScore from "./modules/credit-score";
+import ulJourney from "./modules/ul-journey";
+import ulAdmin from "./modules/ul-admin";
+import partnerProgram from "./modules/partner-program";
 
 
 const app = new Hono<AppEnv>();
@@ -87,6 +93,9 @@ v1.route("/partner-dashboard", partnerDashboard);
 v1.route("/feedback", feedback);
 v1.route("/admin/feedback", adminFeedback);
 v1.route("/credit-score", creditScore);
+v1.route("/ul", ulJourney);
+v1.route("/admin/ul", ulAdmin);
+v1.route("/partner-program", partnerProgram);
 
 app.route("/api/v1", v1);
 app.route("/api/feedback", feedback);

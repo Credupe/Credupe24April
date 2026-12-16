@@ -10,7 +10,7 @@ import { useTheme } from "@/components/ThemeProvider";
 const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
 const navItems = [
-  { label: "Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Education Loan", href: "/education-loan" }, { label: "Personal Loan", href: "/personal-loan" }, { label: "Home Loan", href: "/home-loan" }, { label: "Loan Against Property", href: "/loan-against-property" }, { label: "Car Loan", href: "/car-loan" }, { label: "Used Car Loan", href: "/used-car-loan" }, { label: "Two Wheeler Loan", href: "/two-wheeler-loan" }, { label: "Gold Loan", href: "/gold-loan" }] },
+  { label: "Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }, { label: "Education Loan", href: "/education-loan" }] },
   { label: "Business Loans", hasDropdown: true, icon: Store, dropdownItems: [{ label: "Business Loan", href: "/business-loan" }, { label: "Micro Loan", href: "/micro-loan" }] },
   { label: "Credit Cards", hasDropdown: true, icon: CreditCard, dropdownItems: [{ label: "Credit Cards", href: "/credit-cards" }] },
   { label: "Credit Score", hasDropdown: false, icon: BarChart3, href: "/credit-score" },

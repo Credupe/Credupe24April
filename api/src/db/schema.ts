@@ -55,6 +55,7 @@ export const users = sqliteTable(
     role: text("role", { enum: ROLES }).notNull().default("CUSTOMER"),
     isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
     lastLoginAt: text("last_login_at"),
+    adminRole: text("admin_role"),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     deletedAt: text("deleted_at"),
@@ -150,6 +151,13 @@ export const partnerProfiles = sqliteTable("partner_profiles", {
   agreementSignedAt: text("agreement_signed_at"),
   activatedAt: text("activated_at"),
   parentPartnerId: text("parent_partner_id"),
+  partnerType: text("partner_type").default("INDIVIDUAL"),
+  partnerStatus: text("partner_status").notNull().default("APPROVED"),
+  onboardingStage: integer("onboarding_stage").notNull().default(7),
+  profileJson: text("profile_json").notNull().default("{}"),
+  bankStatus: text("bank_status").notNull().default("PENDING"),
+  adminRemarks: text("admin_remarks"),
+  submittedAt: text("submitted_at"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   deletedAt: text("deleted_at"),
@@ -166,6 +174,10 @@ export const lenders = sqliteTable("lenders", {
   active: integer("active", { mode: "boolean" }).notNull().default(true),
   integrationMode: text("integration_mode").notNull().default("mock"),
   webhookUrl: text("webhook_url"),
+  lenderType: text("lender_type").default("NBFC"),
+  ulEnabled: integer("ul_enabled", { mode: "boolean" }).notNull().default(false),
+  ulConfigJson: text("ul_config_json").notNull().default("{}"),
+  displayOrder: integer("display_order").notNull().default(0),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   deletedAt: text("deleted_at"),
@@ -514,3 +526,229 @@ export const creditScoreRequests = sqliteTable(
 );
 
 
+/* ─────────────────── Individual Unsecured Loans marketplace ───────────────── */
+export const UL_STATUSES = [
+  "APPLICATION_STARTED", "DETAILS_SUBMITTED", "BUREAU_CHECK_PENDING", "BUREAU_CHECK_COMPLETED",
+  "ELIGIBILITY_COMPLETED", "LENDER_SELECTED", "LEAD_SUBMITTED", "APPLICATION_IN_PROGRESS",
+  "DOCUMENTS_PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "DISBURSED", "CUSTOMER_WITHDRAWN",
+] as const;
+export const ADMIN_ROLES = [
+  "SUPER_ADMIN", "OPERATIONS", "SALES_RM", "LENDER_MANAGEMENT", "MIS_REPORTING", "CUSTOMER_SUPPORT",
+] as const;
+export const PARTNER_TYPES = ["INDIVIDUAL", "SOLE_PROPRIETORSHIP", "PARTNERSHIP", "PRIVATE_LIMITED"] as const;
+export const PARTNER_STATUSES = [
+  "DRAFT", "SUBMITTED", "UNDER_REVIEW", "DOCUMENTS_PENDING", "RESUBMISSION_REQUIRED", "AGREEMENT_PENDING",
+  "BANK_VERIFICATION_PENDING", "APPROVED", "REJECTED", "SUSPENDED", "DEACTIVATED",
+] as const;
+
+const ts = () => text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`);
+
+export const loanPurposes = sqliteTable("loan_purposes", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description"),
+  icon: text("icon"),
+  displayOrder: integer("display_order").notNull().default(0),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  showOnHomepage: integer("show_on_homepage", { mode: "boolean" }).notNull().default(true),
+  createdAt: ts(),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const ulApplications = sqliteTable("ul_applications", {
+  id: text("id").primaryKey(),
+  applicationNo: text("application_no").notNull().unique(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  mobile: text("mobile").notNull(),
+  purposeId: text("purpose_id"),
+  purposeOther: text("purpose_other"),
+  amountPaise: integer("amount_paise"),
+  tenureMonths: integer("tenure_months"),
+  existingEmiPaise: integer("existing_emi_paise").default(0),
+  preferredEmiPaise: integer("preferred_emi_paise"),
+  employmentCategory: text("employment_category"),
+  monthlyIncomePaise: integer("monthly_income_paise"),
+  fullName: text("full_name"),
+  dob: text("dob"),
+  gender: text("gender"),
+  email: text("email"),
+  panEncrypted: text("pan_encrypted"),
+  panHash: text("pan_hash"),
+  panLast4: text("pan_last4"),
+  pincode: text("pincode"),
+  city: text("city"),
+  state: text("state"),
+  status: text("status", { enum: UL_STATUSES }).notNull().default("APPLICATION_STARTED"),
+  currentStep: integer("current_step").notNull().default(1),
+  bureauReportId: text("bureau_report_id"),
+  selectedOfferId: text("selected_offer_id"),
+  lenderId: text("lender_id"),
+  lenderReference: text("lender_reference"),
+  partnerId: text("partner_id"),
+  attributionSource: text("attribution_source").notNull().default("DIRECT"),
+  leadId: text("lead_id"),
+  isTopup: integer("is_topup", { mode: "boolean" }).notNull().default(false),
+  reviewFlagsJson: text("review_flags_json").notNull().default("[]"),
+  sanctionedAmountPaise: integer("sanctioned_amount_paise"),
+  disbursedAmountPaise: integer("disbursed_amount_paise"),
+  disbursedAt: text("disbursed_at"),
+  emiAmountPaise: integer("emi_amount_paise"),
+  emiDay: integer("emi_day"),
+  lenderRateBps: integer("lender_rate_bps"),
+  statusUpdatedAt: text("status_updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  createdAt: ts(),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const ulBureauReports = sqliteTable("ul_bureau_reports", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  applicationId: text("application_id").notNull(),
+  panHash: text("pan_hash"),
+  bureau: text("bureau").notNull().default("CIBIL"),
+  consentStatus: text("consent_status").notNull().default("GRANTED"),
+  consentTextVersion: text("consent_text_version").notNull(),
+  consentAt: text("consent_at").notNull(),
+  consentIp: text("consent_ip"),
+  bureauReference: text("bureau_reference"),
+  status: text("status").notNull().default("COMPLETED"),
+  score: integer("score"),
+  reportJson: text("report_json").notNull().default("{}"),
+  isSimulated: integer("is_simulated", { mode: "boolean" }).notNull().default(true),
+  validUntil: text("valid_until").notNull(),
+  createdAt: ts(),
+});
+
+export const ulOffers = sqliteTable("ul_offers", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id").notNull(),
+  lenderId: text("lender_id").notNull(),
+  eligibility: text("eligibility").notNull(),
+  reasonsJson: text("reasons_json").notNull().default("[]"),
+  amountPaise: integer("amount_paise"),
+  rateMinBps: integer("rate_min_bps"),
+  rateMaxBps: integer("rate_max_bps"),
+  tenureMonths: integer("tenure_months"),
+  emiPaise: integer("emi_paise"),
+  feesText: text("fees_text"),
+  selected: integer("selected", { mode: "boolean" }).notNull().default(false),
+  createdAt: ts(),
+});
+
+export const ulStatusHistory = sqliteTable("ul_status_history", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id").notNull(),
+  fromStatus: text("from_status"),
+  toStatus: text("to_status").notNull(),
+  note: text("note"),
+  changedBy: text("changed_by"),
+  createdAt: ts(),
+});
+
+export const ulHandoffs = sqliteTable("ul_handoffs", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id").notNull(),
+  lenderId: text("lender_id").notNull(),
+  mode: text("mode").notNull(),
+  idempotencyKey: text("idempotency_key").notNull().unique(),
+  status: text("status").notNull().default("INITIATED"),
+  lenderReference: text("lender_reference"),
+  redirectUrl: text("redirect_url"),
+  requestSummaryJson: text("request_summary_json").notNull().default("{}"),
+  responseSummaryJson: text("response_summary_json").notNull().default("{}"),
+  attempts: integer("attempts").notNull().default(1),
+  createdAt: ts(),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const partnerDocRequirements = sqliteTable("partner_doc_requirements", {
+  id: text("id").primaryKey(),
+  partnerType: text("partner_type").notNull(),
+  docKey: text("doc_key").notNull(),
+  label: text("label").notNull(),
+  mandatory: integer("mandatory", { mode: "boolean" }).notNull().default(true),
+  displayOrder: integer("display_order").notNull().default(0),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+});
+
+export const agreementTemplates = sqliteTable("agreement_templates", {
+  id: text("id").primaryKey(),
+  agreementType: text("agreement_type").notNull(),
+  partnerType: text("partner_type").notNull().default("ALL"),
+  version: integer("version").notNull().default(1),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: ts(),
+});
+
+export const partnerAgreements = sqliteTable("partner_agreements", {
+  id: text("id").primaryKey(),
+  partnerId: text("partner_id").notNull(),
+  templateId: text("template_id").notNull(),
+  agreementType: text("agreement_type").notNull(),
+  version: integer("version").notNull(),
+  signatoryName: text("signatory_name").notNull(),
+  signatoryDesignation: text("signatory_designation"),
+  acceptedAt: text("accepted_at").notNull(),
+  ip: text("ip"),
+  userAgent: text("user_agent"),
+  contentHash: text("content_hash").notNull(),
+  esignStatus: text("esign_status").notNull().default("ACCEPTED"),
+  createdAt: ts(),
+});
+
+export const commissionRateCards = sqliteTable("commission_rate_cards", {
+  id: text("id").primaryKey(),
+  version: integer("version").notNull().default(1),
+  purposeId: text("purpose_id"),
+  lenderId: text("lender_id"),
+  outcome: text("outcome").notNull().default("DISBURSED"),
+  ruleType: text("rule_type").notNull().default("PERCENT"),
+  payoutBps: integer("payout_bps"),
+  flatAmountPaise: integer("flat_amount_paise"),
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  notes: text("notes"),
+  createdBy: text("created_by"),
+  createdAt: ts(),
+});
+
+export const partnerCommissionLedger = sqliteTable("partner_commission_ledger", {
+  id: text("id").primaryKey(),
+  partnerId: text("partner_id").notNull(),
+  applicationId: text("application_id").notNull().unique(),
+  rateCardId: text("rate_card_id"),
+  rateCardVersion: integer("rate_card_version"),
+  baseAmountPaise: integer("base_amount_paise").notNull(),
+  commissionPaise: integer("commission_paise").notNull(),
+  status: text("status").notNull().default("PENDING"),
+  payoutRunId: text("payout_run_id"),
+  notes: text("notes"),
+  createdAt: ts(),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const partnerPayoutRuns = sqliteTable("partner_payout_runs", {
+  id: text("id").primaryKey(),
+  runNo: text("run_no").notNull().unique(),
+  status: text("status").notNull().default("DRAFT"),
+  totalPaise: integer("total_paise").notNull().default(0),
+  entryCount: integer("entry_count").notNull().default(0),
+  paymentReference: text("payment_reference"),
+  createdBy: text("created_by"),
+  approvedBy: text("approved_by"),
+  approvedAt: text("approved_at"),
+  paidAt: text("paid_at"),
+  createdAt: ts(),
+});
+
+export const partnerChangeRequests = sqliteTable("partner_change_requests", {
+  id: text("id").primaryKey(),
+  partnerId: text("partner_id").notNull(),
+  changesJson: text("changes_json").notNull(),
+  status: text("status").notNull().default("PENDING"),
+  reviewedBy: text("reviewed_by"),
+  remarks: text("remarks"),
+  createdAt: ts(),
+});

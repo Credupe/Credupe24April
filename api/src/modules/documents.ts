@@ -94,7 +94,7 @@ route.post("/register", requireAuth, async (c) => {
     id, ownerUserId: user.sub,
     applicationId: applicationId ?? null,
     tag,
-    fileName, mimeType: mimeType ?? null, sizeBytes: sizeBytes ?? null,
+    fileName, documentName: documentName ?? null, mimeType: mimeType ?? null, sizeBytes: sizeBytes ?? null,
     storageKey: fileUrl,
     status: "UPLOADED",
   });

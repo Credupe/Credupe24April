@@ -22,6 +22,10 @@ const nextConfig = {
     ],
   },
   images: { unoptimized: true },
+  async redirects() {
+    return ["personal-loan", "home-loan", "loan-against-property", "car-loan", "used-car-loan", "two-wheeler-loan", "gold-loan"]
+      .map((p) => ({ source: `/${p}`, destination: "/unsecured-loans", permanent: false }));
+  },
 };
 
 module.exports = nextConfig;

@@ -22,7 +22,7 @@ const registerSchema = z.object({
   businessName: z.string().optional(),
 });
 
-async function issueTokens(c: any, u: { id: string; email: string; role: any }) {
+export async function issueTokens(c: any, u: { id: string; email: string; role: any }) {
   const accessTtl = Number(c.env.JWT_ACCESS_TTL || 900);
   const refreshTtl = Number(c.env.JWT_REFRESH_TTL || 2592000);
   const accessToken = await signJwt({ sub: u.id, email: u.email, role: u.role, typ: "access" }, c.env.JWT_ACCESS_SECRET, accessTtl);

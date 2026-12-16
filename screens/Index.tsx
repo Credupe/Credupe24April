@@ -1,5 +1,7 @@
 import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
+import UnsecuredHero from "@/components/ul/UnsecuredHero";
+import LoanPurposesSection from "@/components/ul/LoanPurposesSection";
+import TrustStrip from "@/components/ul/TrustStrip";
 import DigitalBankingSection from "@/components/DigitalBankingSection";
 import ProductCardsSection from "@/components/ProductCardsSection";
 import CreditCardBanner from "@/components/CreditCardBanner";
@@ -19,7 +21,9 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20 [&>section]:py-10 [&>section]:md:py-14">
-        <HeroSection />
+        <UnsecuredHero />
+        <TrustStrip />
+        <LoanPurposesSection />
         <CreditScoreSection />
         <DigitalBankingSection />
         <ProductCardsSection />

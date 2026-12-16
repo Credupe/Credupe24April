@@ -24,6 +24,8 @@ const BecomePartner = () => {
               Join India's fastest-growing fintech ecosystem. Access premium leads, earn competitive commissions, and grow your business with CreduPe.
             </p>
             <button
+              onClick={() => { window.location.href = "/partner-gateway"; }}
+              data-testid="become-partner-join-btn"
               className="inline-flex items-center gap-2 mt-6 px-7 py-3 rounded-full bg-white text-[hsl(var(--purple-deep))] font-semibold text-sm hover:bg-white/90 transition-colors"
             >
               Join Us <ArrowRight className="w-4 h-4" />
