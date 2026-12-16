@@ -2,6 +2,10 @@ import Navbar from "@/components/Navbar";
 import UnsecuredHero from "@/components/ul/UnsecuredHero";
 import LoanPurposesSection from "@/components/ul/LoanPurposesSection";
 import TrustStrip from "@/components/ul/TrustStrip";
+import { UlIntro, UlFeatures } from "@/components/ul/UlInfoSections";
+import { UlEligibilityDocs } from "@/components/ul/UlDetailsSections";
+import JourneySteps from "@/components/ul/JourneySteps";
+import UlFaqs from "@/components/ul/UlFaqs";
 import DigitalBankingSection from "@/components/DigitalBankingSection";
 import CreditScoreSection from "@/components/CreditScoreSection";
 import EMICalculator from "@/components/EMICalculator";
@@ -22,6 +26,10 @@ const Index = () => {
         <UnsecuredHero />
         <TrustStrip />
         <LoanPurposesSection />
+        <UlIntro />
+        <UlFeatures />
+        <JourneySteps />
+        <UlEligibilityDocs />
         <CreditScoreSection />
         <DigitalBankingSection />
         <BecomePartner />
@@ -41,6 +49,7 @@ const Index = () => {
           </>
         )}
         {!config.sections?.hideStatsSection && <StatsSection />}
+        <UlFaqs limit={6} />
         <Footer />
       </div>
     </div>

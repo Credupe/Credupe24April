@@ -24,6 +24,9 @@
 - Navbar/footer/search/homepage/contact/partner dashboard/mobile app lists cleaned; backend accepts only PERSONAL_LOAN (ACTIVE_LOAN_TYPES) for new leads, legacy applications and products; UI-config toggles for removed products dropped
 - Login credentials panel (components/DemoCredentials.tsx) under /login, /employee-login, /apply mobile step, /partner-gateway; hide with NEXT_PUBLIC_HIDE_DEMO_CREDENTIALS=true
 
+## Update (round 4)
+- Added unsecured/personal loan content modelled on credupe.com: data/unsecuredLoanContent.ts + components/ul/UlInfoSections.tsx, UlDetailsSections.tsx, UlFaqs.tsx. /unsecured-loans now has what-is + at-a-glance, features & benefits, eligibility, documents, rates/fees/charges + sample EMIs + live lender terms, how it works, EMI calculator, tips, CTA, 12 FAQs. Homepage shows intro, features, steps, eligibility/docs and 6 FAQs.
+
 ## Mocked / simulated
 - CIBIL bureau pull (deterministic simulated score), PAN verification (format only), bank verification (format + name match), e-sign (click-accept with audit), API lender handoff without apiEndpoint (SIM reference), SMS OTP in non-prod (123456)
 
