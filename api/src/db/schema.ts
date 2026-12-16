@@ -103,6 +103,8 @@ export const otpCodes = sqliteTable(
 
 /* ─────────────────────────── Customer profile ─────────────────────────── */
 export const customerProfiles = sqliteTable("customer_profiles", {
+  referredPartnerId: text("referred_partner_id"),
+  referredAt: text("referred_at"),
   id: text("id").primaryKey(),
   userId: text("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
   firstName: text("first_name"),
@@ -282,6 +284,7 @@ export const leads = sqliteTable(
     city: text("city"),
     status: text("status", { enum: LEAD_STATUSES }).notNull().default("NEW"),
     notes: text("notes"),
+    assignedEmployeeId: text("assigned_employee_id"),
     applicationId: text("application_id").unique().references(() => loanApplications.id, { onDelete: "set null" }),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -535,7 +538,7 @@ export const UL_STATUSES = [
   "DOCUMENTS_PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "DISBURSED", "CUSTOMER_WITHDRAWN",
 ] as const;
 export const ADMIN_ROLES = [
-  "SUPER_ADMIN", "OPERATIONS", "SALES_RM", "LENDER_MANAGEMENT", "MIS_REPORTING", "CUSTOMER_SUPPORT",
+  "SUPER_ADMIN", "OPERATIONS", "SALES_RM", "LENDER_MANAGEMENT", "MIS_REPORTING", "CUSTOMER_SUPPORT", "EMPLOYEE",
 ] as const;
 export const PARTNER_TYPES = ["INDIVIDUAL", "SOLE_PROPRIETORSHIP", "PARTNERSHIP", "PRIVATE_LIMITED"] as const;
 export const PARTNER_STATUSES = [
@@ -598,6 +601,7 @@ export const ulApplications = sqliteTable("ul_applications", {
   emiAmountPaise: integer("emi_amount_paise"),
   emiDay: integer("emi_day"),
   lenderRateBps: integer("lender_rate_bps"),
+  assignedTo: text("assigned_to"),
   statusUpdatedAt: text("status_updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   createdAt: ts(),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
@@ -753,4 +757,41 @@ export const partnerChangeRequests = sqliteTable("partner_change_requests", {
   reviewedBy: text("reviewed_by"),
   remarks: text("remarks"),
   createdAt: ts(),
+});
+
+/* ─────────── Ops workflow, settings, referral history (0012) ─────────── */
+export const siteSettings = sqliteTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedBy: text("updated_by"),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+export const ulTasks = sqliteTable("ul_tasks", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id"),
+  leadId: text("lead_id"),
+  assignedTo: text("assigned_to").notNull(),
+  title: text("title").notNull(),
+  dueAt: text("due_at"),
+  status: text("status").notNull().default("OPEN"),
+  createdBy: text("created_by"),
+  completedAt: text("completed_at"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+export const ulRemarks = sqliteTable("ul_remarks", {
+  id: text("id").primaryKey(),
+  applicationId: text("application_id").notNull(),
+  authorId: text("author_id").notNull(),
+  body: text("body").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+export const referralEvents = sqliteTable("referral_events", {
+  id: text("id").primaryKey(),
+  partnerId: text("partner_id").notNull(),
+  event: text("event").notNull(),
+  userId: text("user_id"),
+  applicationId: text("application_id"),
+  visitorId: text("visitor_id"),
+  metaJson: text("meta_json"),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });

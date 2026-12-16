@@ -5,6 +5,7 @@ import { User, FileText, CreditCard, Bell, ListTodo, CheckCircle2, ArrowRight } 
 import { Link, useNavigate } from "react-router-dom";
 import { credupeApi } from "@/lib/credupe-api";
 import { useAuth } from "@/hooks/useAuth";
+import PromoBanner from "@/components/ul/PromoBanner";
 import { formatINR, statusTone, TIMELINE, timelineIndex, humanize } from "@/components/ul/ul-utils";
 
 type Tab = "applications" | "pending" | "loans" | "notifications" | "profile";
@@ -78,11 +79,19 @@ const CustomerDashboard = () => {
             <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1">Customer Dashboard</h1>
             <p className="text-sm text-muted-foreground">Track applications, complete pending steps and view your active loans.</p>
           </div>
-          <Link to="/apply" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold" data-testid="customer-new-application-btn">
-            {data?.topupEligible ? "Apply for a top-up loan" : "New application"} <ArrowRight className="w-4 h-4" />
-          </Link>
+          {data?.hasOpenApplication ? (
+            <span className="relative group" data-testid="customer-new-application-disabled">
+              <button disabled aria-disabled className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-muted text-muted-foreground text-sm font-semibold cursor-not-allowed" data-testid="customer-new-application-btn">New application <ArrowRight className="w-4 h-4" /></button>
+              <span role="tooltip" className="pointer-events-none absolute right-0 top-full mt-2 w-72 rounded-lg bg-foreground text-background text-xs p-3 opacity-0 group-hover:opacity-100 transition-opacity z-20" data-testid="customer-new-application-tooltip">You already have an application in progress. Please withdraw your current application to raise a fresh application.</span>
+            </span>
+          ) : (
+            <Link to="/apply" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold" data-testid="customer-new-application-btn">
+              {data?.topupEligible ? "Apply for a top-up loan" : "New application"} <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
         </div>
         {error && <p className="text-sm text-destructive mt-4">{error}</p>}
+        {data && data.applications.length === 0 && <PromoBanner />}
 
         <div className="flex gap-1 mt-6 bg-muted rounded-xl p-1 w-fit max-w-full overflow-x-auto">
           {tabs.map((t) => (
@@ -143,7 +152,7 @@ const CustomerDashboard = () => {
               ["Name", data.profile.name], ["Mobile", data.profile.mobile], ["Email", data.profile.email], ["Date of birth", data.profile.dob],
               ["PAN", data.profile.panMasked], ["KYC status", humanize(data.profile.kycStatus)], ["Employment", humanize(data.profile.employmentCategory)],
               ["Monthly income", formatINR(data.profile.monthlyIncomeInr)], ["Address", data.profile.address],
-              ["Credit score", data.profile.creditScore ? `${data.profile.creditScore}${data.profile.creditScoreSimulated ? " (simulated)" : ""}` : null],
+              ["Credit score", data.profile.creditScore ? String(data.profile.creditScore) : null],
             ].map(([k, v]) => (
               <div key={k} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                 <span className="text-sm text-muted-foreground">{k}</span><span className="text-sm font-medium text-foreground">{v || "—"}</span>

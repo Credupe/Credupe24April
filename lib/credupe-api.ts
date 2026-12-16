@@ -298,8 +298,8 @@ export const credupeApi = {
   },
 
   creditScore: {
-    check(input: { fullName: string; mobile: string; email?: string }) {
-      return request<{ score: number; status: string; id: string }>(
+    check(input: { fullName: string; mobile: string; email?: string; pan?: string; consent?: boolean }) {
+      return request<{ score: number; category: string; status: string; id: string }>(
         "POST",
         "/credit-score",
         input
@@ -701,8 +701,8 @@ export const credupeApi = {
     consentText() { return request<{ version: string; text: string }>("GET", "/ul/consent-text", undefined, { auth: false }); },
     referral(code: string) { return request<{ partnerCode: string; businessName: string }>("GET", `/ul/referral/${encodeURIComponent(code)}`, undefined, { auth: false }); },
     sendOtp(mobile: string) { return request<{ mobile: string; expiresInSec: number; resendAfterSec: number; devOtp?: string }>("POST", "/ul/otp/send", { mobile }, { auth: false }); },
-    async verifyOtp(mobile: string, code: string) {
-      const res = await request<any>("POST", "/ul/otp/verify", { mobile, code }, { auth: false });
+    async verifyOtp(mobile: string, code: string, ref?: string | null) {
+      const res = await request<any>("POST", "/ul/otp/verify", { mobile, code, ref }, { auth: false });
       credupeTokens.set(res.accessToken, res.refreshToken);
       return res;
     },
@@ -711,14 +711,35 @@ export const credupeApi = {
     application(id: string) { return request<any>("GET", `/ul/applications/${id}`); },
     saveBasic(id: string, input: any) { return request<any>("PUT", `/ul/applications/${id}/basic`, input); },
     saveRequirement(id: string, input: any) { return request<any>("PUT", `/ul/applications/${id}/requirement`, input); },
-    bureau(id: string, consentTextVersion: string) { return request<any>("POST", `/ul/applications/${id}/bureau`, { consent: true, consentTextVersion }); },
+    bureau(id: string, consentTextVersion: string, continueWithoutScore = false) { return request<any>("POST", `/ul/applications/${id}/bureau`, { consent: true, consentTextVersion, continueWithoutScore }); },
     select(id: string, offerId: string) { return request<any>("POST", `/ul/applications/${id}/select`, { offerId, shareConsent: true }); },
     withdraw(id: string) { return request<any>("POST", `/ul/applications/${id}/withdraw`, {}); },
     dashboard() { return request<any>("GET", "/ul/dashboard"); },
+    promo() { return request<any>("GET", "/ul/settings/promo", undefined, { auth: false }); },
+    trackReferral(token: string, visitor: string) { return request<any>("GET", `/ul/referral/${encodeURIComponent(token)}?track=1&v=${encodeURIComponent(visitor)}`, undefined, { auth: false }); },
+  },
+
+  ops: {
+    me() { return request<any>("GET", "/ops/me"); },
+    employees() { return request<any[]>("GET", "/ops/employees"); },
+    stats() { return request<any>("GET", "/ops/stats"); },
+    applications(q = "") { return request<any[]>("GET", `/ops/applications${q}`); },
+    application(id: string) { return request<any>("GET", `/ops/applications/${id}`); },
+    assign(id: string, employeeId: string) { return request<any>("POST", `/ops/applications/${id}/assign`, { employeeId }); },
+    remark(id: string, body: string) { return request<any>("POST", `/ops/applications/${id}/remarks`, { body }); },
+    setStatus(id: string, body: any) { return request<any>("POST", `/ops/applications/${id}/status`, body); },
+    tasks(scope = "") { return request<any[]>("GET", `/ops/tasks${scope ? `?scope=${scope}` : ""}`); },
+    createTask(body: any) { return request<any>("POST", "/ops/tasks", body); },
+    updateTask(id: string, status: "OPEN" | "DONE") { return request<any>("PATCH", `/ops/tasks/${id}`, { status }); },
+    leads() { return request<any[]>("GET", "/ops/leads"); },
+    assignLead(id: string, employeeId: string) { return request<any>("POST", `/ops/leads/${id}/assign`, { employeeId }); },
+    reports(period: string) { return request<any>("GET", `/ops/reports?period=${period}`); },
   },
 
   ulAdmin: {
     me() { return request<{ adminRole: string; roles: string[] }>("GET", "/admin/ul/me"); },
+    getSetting(key: string) { return request<any>("GET", `/admin/ul/settings/${key}`); },
+    putSetting(key: string, value: any) { return request<any>("PUT", `/admin/ul/settings/${key}`, value); },
     stats(q = "") { return request<any>("GET", `/admin/ul/stats${q}`); },
     applications(q = "") { return request<any>("GET", `/admin/ul/applications${q}`); },
     application(id: string) { return request<any>("GET", `/admin/ul/applications/${id}`); },
@@ -775,6 +796,7 @@ export const credupeApi = {
       return reg as { id: string; fileUrl: string };
     },
     dashboard() { return request<any>("GET", "/partner-program/dashboard"); },
+    analytics(q = "") { return request<any>("GET", `/partner-program/analytics${q}`); },
     leads() { return request<any[]>("GET", "/partner-program/leads"); },
     refer(body: any) { return request<any>("POST", "/partner-program/refer", body); },
     updateLead(id: string, status: string) { return request<any>("PATCH", `/partner-program/leads/${id}`, { status }); },

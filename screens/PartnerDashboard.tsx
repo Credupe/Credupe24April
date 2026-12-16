@@ -1,5 +1,6 @@
 "use client";
 import { Users2, Share2 } from "lucide-react";
+import PartnerHome from "@/components/partner/PartnerHome";
 import { PPOverview, PPLeads, PPReferral, PPEarnings, PPDocuments, PPProfile } from "@/components/partner/ProgramTabs";
 
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -193,7 +194,7 @@ export default function PartnerDashboard() {
   const TierIcon = tierStyles.icon;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="dash-blue min-h-screen bg-[hsl(220_33%_98%)] dark:bg-background">
       <Navbar />
       <div className="max-w-[1280px] mx-auto px-6 md:px-10 py-8">
         {/* Header card */}
@@ -258,7 +259,7 @@ export default function PartnerDashboard() {
         </div>
 
         {/* Content */}
-        {tab === "home" && <><PPOverview /><HomeTab home={home} onNewLeadClick={() => setIsLeadModalOpen(true)} /></>}
+        {tab === "home" && <PartnerHome onNavigate={(t) => setTab(t as Tab)} />}
         {tab === "leads" && <PPLeads />}
         {tab === "referral" && <PPReferral />}
         {tab === "earnings" && <><PPEarnings /><EarningsTab /></>}

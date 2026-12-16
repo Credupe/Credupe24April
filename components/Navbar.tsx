@@ -13,7 +13,7 @@ const navItems = [
   { label: "Unsecured Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }] },
   { label: "Credit Score", hasDropdown: false, icon: BarChart3, href: "/credit-score" },
   { label: "Calculators", hasDropdown: false, icon: Building2, href: "/calculators" },
-  { label: "Become Our Partner", hasDropdown: false, icon: Handshake, href: "/partner-gateway", highlight: true },
+  { label: "Become Our Partner", hasDropdown: false, icon: Handshake, href: "/become-partner", highlight: true },
 ];
 
 const Navbar = () => {

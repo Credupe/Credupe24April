@@ -12,14 +12,14 @@ import type { AppEnv } from "../env";
 import {
   users, partnerProfiles, documents, partnerDocRequirements, agreementTemplates, partnerAgreements,
   ulApplications, partnerCommissionLedger, partnerPayoutRuns, commissionRateCards, partnerChangeRequests,
-  leads, loanPurposes, lenders, PARTNER_TYPES,
+  leads, loanPurposes, lenders, PARTNER_TYPES, referralEvents,
 } from "../db/schema";
 import { ok, fail } from "../lib/envelope";
 import { newId, sha256 } from "../lib/ids";
 import { hashPassword } from "../lib/password";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { issueTokens } from "./auth";
-import { audit, inr, paise, maskMobile, maskAccount, STATUS_LABELS } from "../lib/ul";
+import { audit, inr, paise, maskMobile, maskAccount, STATUS_LABELS, signReferral } from "../lib/ul";
 
 const route = new Hono<AppEnv>();
 const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
@@ -222,6 +222,52 @@ route.get("/dashboard", async (c) => {
   });
 });
 
+route.get("/analytics", async (c) => {
+  const { db, p } = await me(c);
+  if (!p) return fail(c, 404, "NOT_FOUND", "Partner profile not found");
+  const from = c.req.query("from") || "0000"; const to = c.req.query("to") || "9999";
+  const inRange = (d: string) => d.slice(0, 10) >= from && d.slice(0, 10) <= to;
+  const apps = (await db.select().from(ulApplications).where(eq(ulApplications.partnerId, p.id))).filter((a) => inRange(a.createdAt));
+  const myLeads = (await db.select().from(leads).where(eq(leads.partnerId, p.id))).filter((l) => inRange(l.createdAt));
+  const ledger = await db.select().from(partnerCommissionLedger).where(eq(partnerCommissionLedger.partnerId, p.id));
+  const clicks = (await db.select().from(referralEvents).where(and(eq(referralEvents.partnerId, p.id), eq(referralEvents.event, "CLICK")))).filter((e) => inRange(e.createdAt)).length;
+  const months: string[] = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - i); months.push(d.toISOString().slice(0, 7)); }
+  const has = (a: any, s: string[]) => s.includes(a.status);
+  const APPROVED = ["APPROVED", "DISBURSED"];
+  const SUBMITTED = ["LEAD_SUBMITTED", "APPLICATION_IN_PROGRESS", "DOCUMENTS_PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "DISBURSED"];
+  const DOCS_OK = ["UNDER_REVIEW", "APPROVED", "REJECTED", "DISBURSED"];
+  const disb = apps.filter((a) => a.status === "DISBURSED");
+  const sumInr = (xs: any[]) => xs.reduce((t, a) => t + (inr(a.disbursedAmountPaise) ?? 0), 0);
+  const customers = new Set([...apps.map((a) => a.mobile), ...myLeads.map((l) => l.customerMobile)]).size;
+  const lname = Object.fromEntries((await db.select().from(lenders)).map((l) => [l.id, l.name]));
+  return ok(c, {
+    partner: { name: p.contactPerson, organisation: p.businessName, partnerCode: p.partnerCode, partnerType: p.partnerType, partnerStatus: p.partnerStatus, email: p.email },
+    referralLink: `/apply?ref=${await signReferral(c.env, p.partnerCode)}`,
+    cards: {
+      customersReferred: customers, leadsGenerated: myLeads.length + apps.filter((a) => !a.leadId).length, applicationsSubmitted: apps.filter((a) => has(a, SUBMITTED)).length,
+      underProcess: apps.filter((a) => has(a, ["LEAD_SUBMITTED", "APPLICATION_IN_PROGRESS", "DOCUMENTS_PENDING", "UNDER_REVIEW"])).length,
+      approved: apps.filter((a) => has(a, APPROVED)).length, disbursedValueInr: sumInr(disb), disbursedCount: disb.length, linkClicks: clicks,
+    },
+    monthly: months.map((m) => {
+      const ma = apps.filter((a) => a.createdAt.startsWith(m));
+      return { month: m, leads: myLeads.filter((l) => l.createdAt.startsWith(m)).length + ma.filter((a) => !a.leadId).length, applications: ma.length, approved: ma.filter((a) => has(a, APPROVED)).length, rejected: ma.filter((a) => a.status === "REJECTED").length, businessInr: sumInr(ma.filter((a) => a.status === "DISBURSED")) };
+    }),
+    funnel: [
+      { stage: "Leads Generated", count: myLeads.length + apps.filter((a) => !a.leadId).length },
+      { stage: "Application Started", count: apps.length },
+      { stage: "Application Submitted", count: apps.filter((a) => has(a, SUBMITTED)).length },
+      { stage: "Documents Verified", count: apps.filter((a) => has(a, DOCS_OK)).length },
+      { stage: "Loan Approved", count: apps.filter((a) => has(a, APPROVED)).length },
+      { stage: "Loan Disbursed", count: disb.length },
+    ],
+    approvedVsRejected: { approved: apps.filter((a) => has(a, APPROVED)).length, rejected: apps.filter((a) => a.status === "REJECTED").length },
+    conversionPct: apps.length ? Math.round((disb.length / apps.length) * 1000) / 10 : 0,
+    commission: { earnedInr: inr(ledger.filter((l) => l.status !== "REVERSED").reduce((t, l) => t + l.commissionPaise, 0)), paidInr: inr(ledger.filter((l) => l.status === "PAID").reduce((t, l) => t + l.commissionPaise, 0)) },
+    recent: apps.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).slice(0, 8).map((a) => ({ id: a.id, customerName: a.fullName ?? "—", mobile: maskMobile(a.mobile), applicationNo: a.applicationNo, createdAt: a.createdAt, amountInr: inr(a.amountPaise), status: STATUS_LABELS[a.status as keyof typeof STATUS_LABELS], statusKey: a.status, lender: a.lenderId ? lname[a.lenderId] : null, updatedAt: a.updatedAt })),
+  });
+});
+
 route.get("/leads", async (c) => {
   const { db, p } = await me(c);
   if (!p) return fail(c, 404, "NOT_FOUND", "Partner profile not found");
@@ -249,7 +295,7 @@ route.post("/refer", async (c) => {
   const id = newId("ld");
   await db.insert(leads).values({ id, partnerId: p.id, createdById: p.userId, customerName: d.customerName, customerMobile: d.mobile, customerEmail: d.email || null, loanType: "PERSONAL_LOAN", amountRequestedPaise: paise(d.amountInr ?? null), city: d.city ?? null, status: "NEW", notes: d.purposeSlug ? `purpose:${d.purposeSlug}` : null });
   await audit(c.env, p.userId, "LEAD_REFERRED", "partner", p.id, { leadId: id });
-  return ok(c, { leadId: id, applyPath: `/apply?ref=${p.partnerCode}${d.purposeSlug ? `&purpose=${d.purposeSlug}` : ""}` }, 201);
+  return ok(c, { leadId: id, applyPath: `/apply?ref=${await signReferral(c.env, p.partnerCode)}${d.purposeSlug ? `&purpose=${d.purposeSlug}` : ""}` }, 201);
 });
 
 route.patch("/leads/:id", async (c) => {

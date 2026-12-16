@@ -32,7 +32,7 @@ const PartnerOnboarding = () => {
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Credupe Partner Programme</p>
           <h1 className="text-2xl md:text-3xl font-bold mt-1">Become a referral partner</h1>
-          {!user && <div className="mt-3 max-w-xl"><DemoCredentials accounts={[ADMIN_PARTNER_ACCOUNTS[2], { owner: "New partner OTPs", login: "Mobile OTP 123456", note: "email OTP shown on screen in test mode" }]} /></div>}
+          {!user && <div className="mt-3 max-w-xl"><DemoCredentials accounts={[ADMIN_PARTNER_ACCOUNTS[3], { owner: "New partner OTPs", login: "Mobile OTP 123456", note: "email OTP shown on screen in test mode" }]} /></div>}
           {!user && <p className="text-sm text-muted-foreground mt-1">Already registered? <Link to="/login" className="text-primary font-semibold" data-testid="po-login-link">Partner login</Link> to resume.</p>}
           {state && <p className="text-sm text-muted-foreground mt-1" data-testid="po-partner-id">Partner ID <b>{state.partner.partnerCode}</b> · {humanize(state.partner.partnerStatus)}</p>}
         </div>
@@ -43,8 +43,15 @@ const PartnerOnboarding = () => {
         {state?.partner.adminRemarks && EDITABLE.includes(state.partner.partnerStatus) && <p className="text-sm rounded-lg border border-amber-300 bg-amber-50 dark:bg-amber-900/20 px-4 py-2" data-testid="po-admin-remarks">Note from Credupe: {state.partner.adminRemarks}</p>}
         <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm">
           {isReady && user && role !== "PARTNER" && <p className="text-sm text-destructive">You are signed in as a {String(role).toLowerCase()}. Log out to register as a partner.</p>}
-          {stage <= 3 && !(user && role === "PARTNER") && <ContactOtpSteps stage={stage} setStage={setStage} onCreated={() => { refreshCredupeAuth(); loadState(); }} />}
-          {state && stage === 4 && <ProfileStep state={state} onSaved={onSaved} />}
+          {!(user && role === "PARTNER") && <div className={stage <= 3 ? "" : "hidden"}><ContactOtpSteps stage={stage} setStage={setStage} onCreated={() => { refreshCredupeAuth(); loadState(); }} /></div>}
+          {state && stage <= 3 && (
+            <div className="space-y-4" data-testid="po-contact-summary">
+              <h2 className="text-xl font-bold">Contact details (verified)</h2>
+              <p className="text-sm text-muted-foreground">{state.partner.contactPerson} · {state.partner.mobile} · {state.partner.email} · {humanize(state.partner.partnerType)}</p>
+              <button onClick={() => setStage(4)} className="h-11 px-6 rounded-lg bg-primary text-primary-foreground text-sm font-semibold" data-testid="po-contact-continue-btn">Continue</button>
+            </div>
+          )}
+          {state && stage === 4 && <ProfileStep state={state} onSaved={onSaved} onBack={() => setStage(3)} />}
           {state && stage === 5 && <KycStep state={state} onSaved={setState} onNext={onSaved} onBack={() => setStage(4)} />}
           {state && stage === 6 && <AgreementStep state={state} onSaved={onSaved} onBack={() => setStage(5)} />}
           {state && stage === 7 && <BankStep state={state} onSaved={setState} onSubmitted={loadState} onBack={() => setStage(6)} />}

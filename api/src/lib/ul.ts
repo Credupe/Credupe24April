@@ -232,18 +232,18 @@ export function evaluateLender(cfg: LenderUlConfig, i: MatchInput): MatchResult 
   };
 }
 
-/** TEST-ONLY simulated bureau pull, deterministic per PAN hash. Replace with a real CIC integration. */
-export function simulateBureau(panHash: string) {
-  const n = parseInt(panHash.slice(0, 8), 16);
-  const score = 620 + (n % 211);
-  const activeLoans = n % 4;
-  return {
-    score,
-    activeLoans,
-    monthlyObligationsInr: activeLoans * (4000 + (n % 5) * 1500),
-    creditUtilisationPct: 15 + (n % 60),
-    repaymentHistory: score > 720 ? "No delays in last 24 months" : score > 670 ? "1-2 minor delays in last 24 months" : "Multiple delays reported",
-    enquiriesLast6Months: n % 5,
-    simulated: true,
-  };
+/* ─────────── Signed referral tokens (tamper-proof partner IDs) ─────────── */
+async function hmac8(secret: string, msg: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(msg));
+  return [...new Uint8Array(sig)].slice(0, 5).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+export const signReferral = async (env: any, partnerCode: string) => `${partnerCode}-${await hmac8(env.PII_ENCRYPTION_KEY, `ref:${partnerCode}`)}`;
+export async function verifyReferral(env: any, token?: string | null): Promise<string | null> {
+  if (!token) return null;
+  const t = token.trim().toUpperCase();
+  const i = t.lastIndexOf("-");
+  if (i < 1) return null;
+  const code = t.slice(0, i);
+  return (await hmac8(env.PII_ENCRYPTION_KEY, `ref:${code}`)).toUpperCase() === t.slice(i + 1) ? code : null;
 }

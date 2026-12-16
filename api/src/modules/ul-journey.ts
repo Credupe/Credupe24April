@@ -18,8 +18,12 @@ import { sendOTP } from "./sms";
 import { issueTokens } from "./auth";
 import {
   OPEN_STATUSES, MIN_AMOUNT_INR, MAX_AMOUNT_INR, CONSENT_TEXT, CONSENT_TEXT_VERSION, STATUS_LABELS,
-  encryptPII, maskPan, inr, paise, ageFromDob, parseConfig, evaluateLender, simulateBureau, setStatus, audit,
+  encryptPII, decryptPII, maskPan, inr, paise, ageFromDob, parseConfig, evaluateLender, setStatus, audit, verifyReferral, signReferral,
 } from "../lib/ul";
+import { fetchBureau, BureauError, scoreCategory } from "../lib/bureau";
+import { siteSettings, referralEvents } from "../db/schema";
+
+const ATTRIBUTION_WINDOW_DAYS = 90;
 
 const route = new Hono<AppEnv>();
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
@@ -57,6 +61,16 @@ const serializeOffer = (o: any, l?: any) => ({
   lender: l ? lenderPublic(l) : null,
 });
 
+async function logReferral(env: any, partnerId: string, event: string, extra: Record<string, unknown> = {}) {
+  await drizzle(env.DB).insert(referralEvents).values({ id: newId("rev"), partnerId, event, userId: (extra.userId as string) ?? null, applicationId: (extra.applicationId as string) ?? null, visitorId: (extra.visitorId as string) ?? null, metaJson: JSON.stringify(extra) });
+}
+
+/** Referral links carry a signed token (CRP000001-ab12cd34ef); unsigned/altered codes are rejected. */
+async function partnerFromToken(env: any, db: any, token?: string | null) {
+  const code = await verifyReferral(env, token);
+  return code ? findPartnerByCode(db, code) : null;
+}
+
 async function findPartnerByCode(db: any, code?: string | null) {
   if (!code) return null;
   const p = (await db.select().from(partnerProfiles).where(eq(partnerProfiles.partnerCode, code.trim().toUpperCase())).limit(1))[0];
@@ -85,9 +99,15 @@ route.get("/lenders", async (c) => {
 
 route.get("/consent-text", (c) => ok(c, { version: CONSENT_TEXT_VERSION, text: CONSENT_TEXT }));
 
+route.get("/settings/promo", async (c) => {
+  const row = (await drizzle(c.env.DB).select().from(siteSettings).where(eq(siteSettings.key, "promo_banner")).limit(1))[0];
+  return ok(c, row ? JSON.parse(row.value) : { enabled: false });
+});
+
 route.get("/referral/:code", async (c) => {
-  const p = await findPartnerByCode(drizzle(c.env.DB), c.req.param("code"));
-  if (!p) return fail(c, 404, "NOT_FOUND", "Invalid referral code");
+  const p = await partnerFromToken(c.env, drizzle(c.env.DB), c.req.param("code"));
+  if (!p) return fail(c, 404, "NOT_FOUND", "Invalid or tampered referral link");
+  if (c.req.query("track") === "1") await logReferral(c.env, p.id, "CLICK", { visitorId: c.req.query("v") ?? null });
   return ok(c, { partnerCode: p.partnerCode, businessName: p.businessName });
 });
 
@@ -133,6 +153,15 @@ route.post("/otp/verify", async (c) => {
     await db.update(users).set({ mobile }).where(eq(users.id, user.id));
   }
   await db.update(users).set({ lastLoginAt: new Date().toISOString() }).where(eq(users.id, user.id));
+  const refPartner = await partnerFromToken(c.env, db, body?.ref);
+  if (refPartner) {
+    const prof = (await db.select().from(customerProfiles).where(eq(customerProfiles.userId, user.id)).limit(1))[0];
+    const fresh = !prof?.referredAt || Date.now() - new Date(prof.referredAt).getTime() > ATTRIBUTION_WINDOW_DAYS * 86400000;
+    if (prof && (fresh || prof.referredPartnerId === refPartner.id)) {
+      await db.update(customerProfiles).set({ referredPartnerId: refPartner.id, referredAt: prof.referredPartnerId === refPartner.id && prof.referredAt ? prof.referredAt : new Date().toISOString() }).where(eq(customerProfiles.id, prof.id));
+      await logReferral(c.env, refPartner.id, "REGISTER", { userId: user.id });
+    } else if (prof) await logReferral(c.env, refPartner.id, "REFERRAL_IGNORED", { userId: user.id, reason: "Customer already attributed to another partner within window" });
+  }
   const prior = await db.select().from(ulApplications).where(eq(ulApplications.userId, user.id)).orderBy(desc(ulApplications.createdAt)).limit(1);
   return ok(c, { ...(await issueTokens(c, user)), mobile, returningCustomer: prior.length > 0 });
 });
@@ -157,6 +186,7 @@ route.post("/applications", async (c) => {
   const purpose = body?.purposeSlug
     ? (await db.select().from(loanPurposes).where(eq(loanPurposes.slug, String(body.purposeSlug))).limit(1))[0]
     : null;
+  if (open && body?.fresh === true) return fail(c, 409, "OPEN_APPLICATION_EXISTS", "You already have an application in progress. Please withdraw your current application to raise a fresh application.");
   if (open) {
     if (purpose && !open.purposeId) await db.update(ulApplications).set({ purposeId: purpose.id }).where(eq(ulApplications.id, open.id));
     return ok(c, { application: serializeApp({ ...open, purposeId: open.purposeId ?? purpose?.id ?? null }), resumed: true });
@@ -166,7 +196,12 @@ route.post("/applications", async (c) => {
   let partnerId: string | null = null;
   let source = "DIRECT";
   let leadId: string | null = null;
-  const refPartner = await findPartnerByCode(db, body?.ref);
+  // Attribution policy: (1) signed referral captured on the customer profile within 90 days (first-touch),
+  // (2) signed ref on this request, (3) partner-referred lead for this mobile, (4) partner of the previous application.
+  const prof = (await db.select().from(customerProfiles).where(eq(customerProfiles.userId, user.sub)).limit(1))[0];
+  const profPartner = prof?.referredPartnerId && prof.referredAt && Date.now() - new Date(prof.referredAt).getTime() <= ATTRIBUTION_WINDOW_DAYS * 86400000
+    ? (await db.select().from(partnerProfiles).where(eq(partnerProfiles.id, prof.referredPartnerId)).limit(1))[0] : null;
+  const refPartner = (profPartner?.partnerStatus === "APPROVED" ? profPartner : null) ?? await partnerFromToken(c.env, db, body?.ref);
   const partnerLead = (await db.select().from(leads).where(and(eq(leads.customerMobile, mobile), ne(leads.status, "DROPPED"))).orderBy(desc(leads.createdAt)).limit(1))[0];
   const previous = (await db.select().from(ulApplications).where(eq(ulApplications.userId, user.sub)).orderBy(desc(ulApplications.createdAt)).limit(1))[0];
   if (refPartner) { partnerId = refPartner.id; source = "PARTNER_LINK"; }
@@ -190,7 +225,7 @@ route.post("/applications", async (c) => {
   });
   await db.insert(ulStatusHistory).values({ id: newId("ush"), applicationId: id, toStatus: prefill.fullName ? "DETAILS_SUBMITTED" : "APPLICATION_STARTED", note: prefill.fullName ? "Returning customer — profile pre-filled" : "Application started", changedBy: user.sub });
   if (leadId) await db.update(leads).set({ status: "APPLICATION_CREATED", updatedAt: new Date().toISOString() }).where(eq(leads.id, leadId));
-  if (partnerId) await audit(c.env, user.sub, "ATTRIBUTION_SET", "ul_application", id, { partnerId, source });
+  if (partnerId) { await audit(c.env, user.sub, "ATTRIBUTION_SET", "ul_application", id, { partnerId, source }); await logReferral(c.env, partnerId, "APPLICATION", { userId: user.sub, applicationId: id, source }); }
   const app = (await db.select().from(ulApplications).where(eq(ulApplications.id, id)).limit(1))[0];
   return ok(c, { application: serializeApp(app), resumed: false, prefilled: !!prefill.fullName }, 201);
 });
@@ -216,7 +251,7 @@ export async function applicationDetail(db: any, app: any) {
     lender: app.lenderId && byId[app.lenderId] ? lenderPublic(byId[app.lenderId]) : null,
     history: history.map((h: any) => ({ ...h, toLabel: STATUS_LABELS[h.toStatus as keyof typeof STATUS_LABELS] })),
     handoff: handoff ? { mode: handoff.mode, status: handoff.status, lenderReference: handoff.lenderReference, redirectUrl: handoff.redirectUrl, simulated: JSON.parse(handoff.responseSummaryJson || "{}").simulated ?? false } : null,
-    bureau: bureau ? { score: bureau.score, bureau: bureau.bureau, reference: bureau.bureauReference, consentAt: bureau.consentAt, validUntil: bureau.validUntil, simulated: bureau.isSimulated, report: JSON.parse(bureau.reportJson || "{}") } : null,
+    bureau: bureau && !bureau.isSimulated ? { category: scoreCategory(bureau.score), score: bureau.score, bureau: bureau.bureau, reference: bureau.bureauReference, consentAt: bureau.consentAt, validUntil: bureau.validUntil, simulated: bureau.isSimulated, report: JSON.parse(bureau.reportJson || "{}") } : null,
   };
 }
 
@@ -340,24 +375,31 @@ route.post("/applications/:id/bureau", async (c) => {
   // Reuse a valid bureau pull (prevents duplicate pulls) within the strictest lender validity window.
   const pool = await db.select().from(lenders).where(and(eq(lenders.active, true), eq(lenders.ulEnabled, true)));
   const validityDays = Math.min(30, ...pool.map((l) => parseConfig(l.ulConfigJson).bureauValidityDays ?? 30));
-  const existing = (await db.select().from(ulBureauReports).where(and(eq(ulBureauReports.userId, user.sub), eq(ulBureauReports.panHash, app!.panHash!))).orderBy(desc(ulBureauReports.createdAt)).limit(1))[0];
-  let reportId: string;
+  const existing = (await db.select().from(ulBureauReports).where(and(eq(ulBureauReports.userId, user.sub), eq(ulBureauReports.panHash, app!.panHash!), eq(ulBureauReports.isSimulated, false))).orderBy(desc(ulBureauReports.createdAt)).limit(1))[0];
+  let reportId: string | null = null;
   let reused = false;
-  if (existing && new Date(existing.createdAt.replace(" ", "T") + (existing.createdAt.includes("Z") ? "" : "Z")).getTime() > now.getTime() - validityDays * 86400000) {
+  if (existing && existing.score != null && new Date(existing.createdAt.replace(" ", "T") + (existing.createdAt.includes("Z") ? "" : "Z")).getTime() > now.getTime() - validityDays * 86400000) {
     reportId = existing.id; reused = true;
-  } else {
-    const sim = simulateBureau(app!.panHash!);
-    reportId = newId("ulb");
-    await db.insert(ulBureauReports).values({
-      id: reportId, userId: user.sub, applicationId: app!.id, panHash: app!.panHash, bureau: "CIBIL",
-      consentStatus: "GRANTED", consentTextVersion: String(body?.consentTextVersion ?? CONSENT_TEXT_VERSION), consentAt: now.toISOString(),
-      consentIp: c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for") ?? null,
-      bureauReference: `SIM-CIBIL-${newReferenceNo("BR").slice(-8)}`, status: "COMPLETED", score: sim.score,
-      reportJson: JSON.stringify(sim), isSimulated: true, validUntil: new Date(now.getTime() + 30 * 86400000).toISOString(),
-    });
+  } else if (body?.continueWithoutScore !== true) {
+    try {
+      const pan = await decryptPII(c.env.PII_ENCRYPTION_KEY, app!.panEncrypted!);
+      const res = await fetchBureau(c.env, { pan, fullName: app!.fullName ?? "", mobile: app!.mobile, dob: app!.dob });
+      reportId = newId("ulb");
+      await db.insert(ulBureauReports).values({
+        id: reportId, userId: user.sub, applicationId: app!.id, panHash: app!.panHash, bureau: res.provider,
+        consentStatus: "GRANTED", consentTextVersion: String(body?.consentTextVersion ?? CONSENT_TEXT_VERSION), consentAt: now.toISOString(),
+        consentIp: c.req.header("cf-connecting-ip") ?? c.req.header("x-forwarded-for") ?? null,
+        bureauReference: res.reference, status: "COMPLETED", score: res.score, reportJson: JSON.stringify(res.report),
+        isSimulated: false, validUntil: new Date(now.getTime() + 30 * 86400000).toISOString(),
+      });
+    } catch (e: any) {
+      const code = e instanceof BureauError ? e.code : "BUREAU_FAILED";
+      await audit(c.env, user.sub, "BUREAU_CHECK_FAILED", "ul_application", app!.id, { code, consentTextVersion: body?.consentTextVersion ?? CONSENT_TEXT_VERSION });
+      return fail(c, code === "BUREAU_NOT_CONNECTED" ? 503 : 502, code, e.message);
+    }
   }
   await db.update(ulApplications).set({ bureauReportId: reportId, currentStep: 5 }).where(eq(ulApplications.id, app!.id));
-  await setStatus(c.env, app!.id, "BUREAU_CHECK_COMPLETED", user.sub, reused ? "Reused valid bureau report" : "Bureau check completed (simulated)");
+  await setStatus(c.env, app!.id, "BUREAU_CHECK_COMPLETED", user.sub, reportId ? (reused ? "Reused valid bureau report" : "Bureau check completed") : "Continued without bureau score — lenders will assess");
   await runMatching(c.env, app!.id);
   const updated = await setStatus(c.env, app!.id, "ELIGIBILITY_COMPLETED", user.sub, "Lender matching completed");
   return ok(c, { ...(await applicationDetail(db, updated)), bureauReused: reused });
@@ -460,7 +502,7 @@ route.get("/dashboard", async (c) => {
     if (a.status === "DOCUMENTS_PENDING") return [{ applicationId: a.id, applicationNo: a.applicationNo, type: "DOCUMENTS", label: `Upload documents requested by ${lname[a.lenderId!] ?? "your lender"}` }];
     return [];
   });
-  const latestBureau = (await db.select().from(ulBureauReports).where(eq(ulBureauReports.userId, user.sub)).orderBy(desc(ulBureauReports.createdAt)).limit(1))[0];
+  const latestBureau = (await db.select().from(ulBureauReports).where(and(eq(ulBureauReports.userId, user.sub), eq(ulBureauReports.isSimulated, false))).orderBy(desc(ulBureauReports.createdAt)).limit(1))[0];
   return ok(c, {
     profile: {
       name: latest?.fullName ?? ([profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || null),
@@ -475,6 +517,7 @@ route.get("/dashboard", async (c) => {
     pendingActions: pending,
     activeLoans: apps.filter((a) => a.status === "DISBURSED").map((a) => ({ ...serializeApp(a), lenderName: lname[a.lenderId!] ?? null, purposeTitle: a.purposeId ? pname[a.purposeId] : null })),
     notifications: notes,
+    hasOpenApplication: apps.some((a) => OPEN_STATUSES.includes(a.status as any)),
     topupEligible: apps.some((a) => a.status === "DISBURSED") && !apps.some((a) => OPEN_STATUSES.includes(a.status as any)),
   });
 });

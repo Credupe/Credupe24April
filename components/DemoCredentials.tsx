@@ -5,6 +5,7 @@ export type DemoAccount = { owner: string; login: string; password?: string; not
 export const ADMIN_PARTNER_ACCOUNTS: DemoAccount[] = [
   { owner: "Super Admin", login: "admin@credupe.local", password: "Admin@12345" },
   { owner: "Operations Admin", login: "ops@credupe.local", password: "Admin@12345" },
+  { owner: "Employee", login: "employee@credupe.local", password: "Employee@123" },
   { owner: "Partner (CRP000001)", login: "p1@example.com", password: "Partner@123" },
 ];
 export const CUSTOMER_ACCOUNT: DemoAccount = { owner: "Customer", login: "Any 10-digit mobile at Apply Now", note: "OTP 123456 (test mode)" };

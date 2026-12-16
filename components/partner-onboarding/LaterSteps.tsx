@@ -44,7 +44,7 @@ export const KycStep = ({ state, onSaved, onNext, onBack }: { state: any; onSave
         ))}
       </div>
       <ErrorBox messages={errors} />
-      <div className="flex gap-3"><button onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm">Back</button><PrimaryButton testId="po-kyc-continue-btn" onClick={next} loading={loading}>Save & Continue</PrimaryButton></div>
+      <div className="flex gap-3"><button type="button" onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm" data-testid="po-back-btn">Back</button><PrimaryButton testId="po-kyc-continue-btn" onClick={next} loading={loading}>Save & Continue</PrimaryButton></div>
     </div>
   );
 };
@@ -75,7 +75,7 @@ export const AgreementStep = ({ state, onSaved, onBack }: { state: any; onSaved:
       </div>
       <p className="text-xs text-muted-foreground">Acceptance is recorded with timestamp, IP address and device for audit. Aadhaar e-sign integration can replace click-to-accept once a provider is connected.</p>
       <ErrorBox messages={errors} />
-      <div className="flex gap-3"><button onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm">Back</button><PrimaryButton testId="po-agreement-continue-btn" onClick={save} loading={loading}>Accept & Continue</PrimaryButton></div>
+      <div className="flex gap-3"><button type="button" onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm" data-testid="po-back-btn">Back</button><PrimaryButton testId="po-agreement-continue-btn" onClick={save} loading={loading}>Accept & Continue</PrimaryButton></div>
     </div>
   );
 };
@@ -112,7 +112,7 @@ export const BankStep = ({ state, onSaved, onSubmitted, onBack }: { state: any; 
         <p className="text-xs text-muted-foreground">Bank verification: IFSC & name-match checks are format-based in test mode; penny-drop verification is done by our team.</p>
       </div>
       <ErrorBox messages={errors} />
-      <div className="flex gap-3"><button onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm">Back</button><PrimaryButton testId="po-submit-btn" onClick={submit} loading={loading}>Submit for Verification</PrimaryButton></div>
+      <div className="flex gap-3"><button type="button" onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm" data-testid="po-back-btn">Back</button><PrimaryButton testId="po-submit-btn" onClick={submit} loading={loading}>Submit for Verification</PrimaryButton></div>
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import LoanCalculators from "@/components/ul/LoanCalculators";
 import { motion } from "framer-motion";
 import {
   Calculator, TrendingUp, Home, Car, Briefcase, Coins, Bike,
@@ -101,6 +102,7 @@ const Calculators = () => {
   return (
     <div className="min-h-screen bg-background max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20">
       <Navbar />
+      <LoanCalculators />
 
       {/* Hero Section with Illustration */}
       <section className="py-10 md:py-16">

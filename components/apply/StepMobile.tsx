@@ -27,7 +27,7 @@ const StepMobile = ({ onVerified }: { onVerified: () => void }) => {
   };
   const verify = async () => {
     setErrors([]); setLoading(true);
-    try { await credupeApi.ul.verifyOtp(mobile, code); onVerified(); }
+    try { await credupeApi.ul.verifyOtp(mobile, code, localStorage.getItem("credupe_ref")); onVerified(); }
     catch (e: any) { setErrors(e.messages ?? [e.message]); } finally { setLoading(false); }
   };
 

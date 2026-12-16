@@ -81,11 +81,11 @@ export const PPLeads = () => {
 };
 
 export const PPReferral = () => {
-  const [d] = useLoad(() => credupeApi.partnerProgram.dashboard());
+  const [d] = useLoad(() => credupeApi.partnerProgram.analytics());
   const { toast } = useToast();
   if (!d) return null;
   const code = d.partner.partnerCode;
-  const url = `${window.location.origin}/apply?ref=${code}`;
+  const url = `${window.location.origin}${d.referralLink}`;
   const msg = encodeURIComponent(`Apply for an Individual Unsecured Loan (₹50,000–₹15,00,000) on Credupe: ${url}`);
   const copy = (t: string) => { navigator.clipboard.writeText(t); toast({ title: "Copied" }); };
   const approved = d.partner.partnerStatus === "APPROVED";

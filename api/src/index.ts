@@ -48,6 +48,7 @@ import creditScore from "./modules/credit-score";
 import ulJourney from "./modules/ul-journey";
 import ulAdmin from "./modules/ul-admin";
 import partnerProgram from "./modules/partner-program";
+import ops from "./modules/ops";
 
 
 const app = new Hono<AppEnv>();
@@ -96,6 +97,7 @@ v1.route("/credit-score", creditScore);
 v1.route("/ul", ulJourney);
 v1.route("/admin/ul", ulAdmin);
 v1.route("/partner-program", partnerProgram);
+v1.route("/ops", ops);
 
 app.route("/api/v1", v1);
 app.route("/api/feedback", feedback);

@@ -12,3 +12,6 @@ INSERT OR IGNORE INTO `lenders` (`id`,`name`,`slug`,`active`,`integration_mode`,
   '{"minAmountInr":50000,"maxAmountInr":1000000,"minRatePct":13,"maxRatePct":24,"minTenureMonths":6,"maxTenureMonths":48,"minCibilScore":680,"minMonthlyIncomeInr":20000,"minAge":21,"maxAge":58,"employmentTypes":["SALARIED","SELF_EMPLOYED"],"maxFoirPct":60,"processingFee":"2.5% + GST","prepaymentCharges":"4% of principal outstanding","terms":"Indicative only. Final terms by lender.","realtimeOffers":true,"redirectUrlTemplate":"https://example.com/apply?ref={applicationNo}&amount={amount}&tenure={tenure}","bureauValidityDays":30,"webhookSecret":"demo-webhook-secret"}'),
  ('lnd_demo_manual','Demo Finance (Assisted)','demo-finance-assisted',1,'MANUAL','NBFC',1,3,
   '{"minAmountInr":100000,"maxAmountInr":1500000,"minCibilScore":650,"minMonthlyIncomeInr":30000,"employmentTypes":["SALARIED","SELF_EMPLOYED"],"processingFee":"As per lender","terms":"Assisted transfer — our team will connect you with the lender.","realtimeOffers":false,"bureauValidityDays":30,"webhookSecret":"demo-webhook-secret"}');
+
+INSERT OR IGNORE INTO `users` (`id`,`email`,`password_hash`,`role`,`admin_role`,`is_active`) VALUES
+ ('u_seed_emp','employee@credupe.local','$2a$10$89KQPqHVFqF0q8shmfNwpuKexUhl3dd3ZPGyjN.m39X80HQpZOavq','ADMIN','EMPLOYEE',1);

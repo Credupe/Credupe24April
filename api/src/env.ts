@@ -19,6 +19,9 @@ export type AppEnv = {
     JWT_ACCESS_SECRET: string;
     JWT_REFRESH_SECRET: string;
     PII_ENCRYPTION_KEY: string;
+    BUREAU_API_URL?: string;
+    BUREAU_API_KEY?: string;
+    BUREAU_PROVIDER?: string;
     SEED_ADMIN_EMAIL?: string;
     SEED_ADMIN_PASSWORD?: string;
     DEV_ADMIN_EMAIL?: string;

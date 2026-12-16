@@ -60,7 +60,7 @@ const StepOffers = ({ detail, onSelected }: { detail: any; onSelected: (d: any) 
       {detail.bureau && (
         <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm" data-testid="offers-bureau-summary">
           <Info className="w-4 h-4 text-primary" />
-          <span>Credit score <b data-testid="offers-credit-score">{detail.bureau.score}</b> {detail.bureau.simulated && <span className="text-amber-600">(simulated — test mode)</span>}</span>
+          <span>Credit score <b data-testid="offers-credit-score">{detail.bureau.score ?? "—"}</b> {detail.bureau.category && <span className="text-muted-foreground">· {detail.bureau.category}</span>}</span>
         </div>
       )}
       {GROUPS.map((g) => {

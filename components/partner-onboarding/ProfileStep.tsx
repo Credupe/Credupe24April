@@ -25,7 +25,7 @@ const ListEditor = ({ title, items, cols, onChange }: { title: string; items: an
   </div>
 );
 
-const ProfileStep = ({ state, onSaved }: { state: any; onSaved: (s: any) => void }) => {
+const ProfileStep = ({ state, onSaved, onBack }: { state: any; onSaved: (s: any) => void; onBack: () => void }) => {
   const type = state.partner.partnerType;
   const [d, setD] = useState<any>({ partners: [{}, {}], directors: [{}], signatory: {}, ...(state.profile.business ?? {}) });
   const [errors, setErrors] = useState<string[]>([]);
@@ -66,7 +66,8 @@ const ProfileStep = ({ state, onSaved }: { state: any; onSaved: (s: any) => void
         </div>
       )}
       <ErrorBox messages={errors} />
-      <PrimaryButton testId="po-profile-continue-btn" onClick={save} loading={loading}>Save & Continue</PrimaryButton>
+      <div className="flex gap-3"><button type="button" onClick={onBack} className="h-11 px-5 rounded-lg border border-border text-sm" data-testid="po-back-profile-btn">Back</button>
+      <PrimaryButton testId="po-profile-continue-btn" onClick={save} loading={loading}>Save & Continue</PrimaryButton></div>
     </div>
   );
 };

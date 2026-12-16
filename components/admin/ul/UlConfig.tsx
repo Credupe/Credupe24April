@@ -57,6 +57,27 @@ export const UlLenders = () => {
   );
 };
 
+const PromoEditor = () => {
+  const [p, setP] = useState<any>(null);
+  const { toast } = useToast();
+  useEffect(() => { credupeApi.ulAdmin.getSetting("promo_banner").then(setP).catch(() => {}); }, []);
+  if (!p) return null;
+  const save = async () => { try { await credupeApi.ulAdmin.putSetting("promo_banner", { ...p, title: p.title || `Get a Personal Loan at Interest Rates Starting from ${p.ratePct}% p.a.` }); toast({ title: "Promo banner saved" }); } catch (e: any) { toast({ title: "Failed", description: e.message, variant: "destructive" }); } };
+  return (
+    <div className="border border-border rounded-xl p-4 space-y-2 bg-background" data-testid="promo-editor">
+      <p className="font-semibold text-sm">Customer dashboard promo banner</p>
+      <div className="flex flex-wrap gap-2">
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!p.enabled} onChange={(e) => setP({ ...p, enabled: e.target.checked })} data-testid="promo-enabled" /> Enabled</label>
+        <input className={`${selCls} w-24`} placeholder="Rate %" value={p.ratePct ?? ""} onChange={(e) => setP({ ...p, ratePct: e.target.value, title: `Get a Personal Loan at Interest Rates Starting from ${e.target.value}% p.a.` })} data-testid="promo-rate" />
+        <input className={`${selCls} flex-1 min-w-[280px]`} value={p.title ?? ""} onChange={(e) => setP({ ...p, title: e.target.value })} data-testid="promo-title" />
+      </div>
+      <input className={`${selCls} w-full`} value={(p.benefits ?? []).join(", ")} onChange={(e) => setP({ ...p, benefits: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} placeholder="Benefits, comma separated" />
+      <input className={`${selCls} w-full`} value={p.disclaimer ?? ""} onChange={(e) => setP({ ...p, disclaimer: e.target.value })} placeholder="Disclaimer" />
+      <button onClick={save} className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold" data-testid="promo-save">Save banner</button>
+    </div>
+  );
+};
+
 export const UlPurposes = () => {
   const [rows, setRows] = useState<any[]>([]);
   const [n, setN] = useState({ title: "", description: "", icon: "Sparkles", displayOrder: 20 });
@@ -67,6 +88,7 @@ export const UlPurposes = () => {
   const add = async () => { try { await credupeApi.ulAdmin.createPurpose(n); setN({ ...n, title: "", description: "" }); load(); } catch (e: any) { toast({ title: "Failed", description: e.message, variant: "destructive" }); } };
   return (
     <div className="space-y-4" data-testid="admin-ul-purposes">
+      <PromoEditor />
       <h2 className="text-lg font-bold">Loan Purpose Management</h2>
       <p className="text-sm text-muted-foreground">Purposes classify needs only — all purposes share the single application journey.</p>
       <div className="flex flex-wrap gap-2">

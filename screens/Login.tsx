@@ -103,7 +103,7 @@ const Login = () => {
       } else if (role === "PARTNER") {
         navigate("/partner-dashboard");
       } else if (role === "ADMIN") {
-        navigate("/admin-dashboard");
+        credupeApi.ulAdmin.me().then((m) => navigate(["SUPER_ADMIN", "LENDER_MANAGEMENT", "MIS_REPORTING"].includes(m.adminRole) ? "/admin-dashboard" : m.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/employee-dashboard")).catch(() => navigate("/admin-dashboard"));
       } else {
         navigate("/");
       }

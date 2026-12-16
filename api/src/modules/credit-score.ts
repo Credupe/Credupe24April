@@ -4,6 +4,7 @@ import { creditScoreRequests } from "../db/schema";
 import { newId } from "../lib/ids";
 import { ok, fail } from "../lib/envelope";
 import { optionalAuth } from "../middleware/auth";
+import { fetchBureau, BureauError, scoreCategory } from "../lib/bureau";
 
 const creditScore = new Hono<any>();
 
@@ -17,8 +18,15 @@ creditScore.post("/", optionalAuth, async (c) => {
       return fail(c, 400, "VALIDATION_ERROR", "Full Name and Mobile are required");
     }
 
-    // Generate a mock credit score between 620 and 825
-    const score = Math.floor(Math.random() * (825 - 620 + 1)) + 620;
+    if (!body.pan || !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(String(body.pan).toUpperCase())) return fail(c, 400, "VALIDATION_ERROR", "A valid PAN is required to fetch your credit score");
+    if (body.consent !== true) return fail(c, 400, "CONSENT_REQUIRED", "Consent is required to fetch your credit report");
+    let score: number | null;
+    try {
+      score = (await fetchBureau(c.env, { pan: String(body.pan).toUpperCase(), fullName, mobile, dob: body.dob })).score;
+    } catch (e: any) {
+      return fail(c, e instanceof BureauError && e.code === "BUREAU_NOT_CONNECTED" ? 503 : 502, e.code ?? "BUREAU_FAILED", e.message);
+    }
+    if (score == null) return fail(c, 404, "NO_CREDIT_HISTORY", "No credit history was found for these details.");
     const db = drizzle(c.env.DB);
     const id = newId("csr");
 
@@ -34,6 +42,7 @@ creditScore.post("/", optionalAuth, async (c) => {
 
     return ok(c, {
       score,
+      category: scoreCategory(score),
       status: "COMPLETED",
       id,
       createdAt: new Date().toISOString(),

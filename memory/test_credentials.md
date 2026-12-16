@@ -2,7 +2,8 @@
 
 ## Admin (email + password at /login)
 - Super Admin: admin@credupe.local / Admin@12345
-- Operations: ops@credupe.local / Admin@12345
+- Operations: ops@credupe.local / Admin@12345  (lands on /operations-dashboard, full access)
+- Employee: employee@credupe.local / Admin@12345  (lands on /employee-dashboard, sees only applications/leads assigned to them)
 
 ## Customer (mobile OTP at /apply)
 - Any valid Indian mobile (starts 6-9, 10 digits). Non-production OTP is always 123456 (also shown on screen as "Test mode OTP").

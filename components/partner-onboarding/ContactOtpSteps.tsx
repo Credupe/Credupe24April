@@ -33,7 +33,7 @@ const OtpBox = ({ channel, destination, token, onVerified, onChange }: { channel
       <div className="flex flex-wrap gap-3 items-center">
         <PrimaryButton testId={`po-${channel}-verify-btn`} onClick={verify} loading={loading} disabled={code.length !== 6}>Verify</PrimaryButton>
         <button className="text-sm text-primary disabled:text-muted-foreground" disabled={count > 0} onClick={send}>{count > 0 ? `Resend in ${count}s` : "Resend OTP"}</button>
-        <button className="text-sm underline text-muted-foreground" onClick={onChange} data-testid={`po-change-${channel}-btn`}>Change {channel === "mobile" ? "mobile number" : "email"}</button>
+        <button type="button" className="h-11 px-5 rounded-lg border border-border text-sm" onClick={onChange} data-testid={`po-back-${channel}-btn`}>Back</button>
       </div>
     </div>
   );
@@ -57,7 +57,7 @@ const ContactOtpSteps = ({ stage, setStage, onCreated }: { stage: number; setSta
     catch (e: any) { setErrors(e.messages ?? [e.message]); } finally { setLoading(false); }
   };
   if (stage === 2) return <OtpBox channel="mobile" destination={f.mobile} token={token} onVerified={(t) => { setToken(t); setStage(3); }} onChange={() => setStage(1)} />;
-  if (stage === 3 && !verified) return <OtpBox channel="email" destination={f.email} token={token} onVerified={(t) => { setToken(t); setVerified(true); }} onChange={() => setStage(1)} />;
+  if (stage === 3 && !verified) return <OtpBox channel="email" destination={f.email} token={token} onVerified={(t) => { setToken(t); setVerified(true); }} onChange={() => setStage(2)} />;
   if (stage === 3 && verified) return (
     <div className="space-y-4" data-testid="po-create-account-step">
       <h2 className="text-xl font-bold">Both verified — set up your partner account</h2>
@@ -69,7 +69,8 @@ const ContactOtpSteps = ({ stage, setStage, onCreated }: { stage: number; setSta
       </Field>
       <Field label="Create password" hint="Minimum 8 characters — you'll use this with your email on Partner Login"><input type="password" className={inputCls} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} data-testid="po-password-input" /></Field>
       <ErrorBox messages={errors} />
-      <PrimaryButton testId="po-create-account-btn" onClick={create} loading={loading}>Save & Continue</PrimaryButton>
+      <div className="flex gap-3"><button type="button" onClick={() => { setVerified(false); setStage(1); }} className="h-11 px-5 rounded-lg border border-border text-sm" data-testid="po-back-create-btn">Back</button>
+      <PrimaryButton testId="po-create-account-btn" onClick={create} loading={loading}>Save & Continue</PrimaryButton></div>
     </div>
   );
   return (

@@ -30,7 +30,12 @@ const ApplyJourney = () => {
     const ref = params.get("ref");
     if (ref && !localStorage.getItem(REF_KEY)) localStorage.setItem(REF_KEY, ref.toUpperCase());
     const stored = localStorage.getItem(REF_KEY);
-    if (stored) credupeApi.ul.referral(stored).then((r) => setReferrer(r.businessName)).catch(() => localStorage.removeItem(REF_KEY));
+    if (stored) {
+      let v = localStorage.getItem("credupe_vid");
+      if (!v) { v = Math.random().toString(36).slice(2); localStorage.setItem("credupe_vid", v); }
+      const call = ref ? credupeApi.ul.trackReferral(stored, v) : credupeApi.ul.referral(stored);
+      call.then((r: any) => setReferrer(r.businessName)).catch(() => localStorage.removeItem(REF_KEY));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

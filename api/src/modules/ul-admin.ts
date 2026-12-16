@@ -10,7 +10,7 @@ import type { AppEnv } from "../env";
 import {
   users, lenders, loanPurposes, ulApplications, ulBureauReports, ulHandoffs, partnerProfiles, documents,
   partnerAgreements, partnerDocRequirements, agreementTemplates, commissionRateCards, partnerCommissionLedger,
-  partnerPayoutRuns, partnerChangeRequests, auditLogs, leads, ADMIN_ROLES, PARTNER_STATUSES, UL_STATUSES,
+  partnerPayoutRuns, partnerChangeRequests, auditLogs, leads, siteSettings, ADMIN_ROLES, PARTNER_STATUSES, UL_STATUSES,
 } from "../db/schema";
 import { ok, fail } from "../lib/envelope";
 import { newId, newReferenceNo } from "../lib/ids";
@@ -34,10 +34,24 @@ const allow = (...roles: AdminRole[]): MiddlewareHandler<any> => async (c, next)
 };
 const SENSITIVE: AdminRole[] = ["SUPER_ADMIN", "OPERATIONS"];
 
+route.get("/settings/:key", async (c) => {
+  const row = (await drizzle(c.env.DB).select().from(siteSettings).where(eq(siteSettings.key, c.req.param("key"))).limit(1))[0];
+  return ok(c, row ? JSON.parse(row.value) : null);
+});
+route.put("/settings/:key", allow("LENDER_MANAGEMENT", "OPERATIONS"), async (c) => {
+  const b = await c.req.json().catch(() => null);
+  if (!b || typeof b !== "object") return fail(c, 400, "VALIDATION_ERROR", "JSON object required");
+  const db = drizzle(c.env.DB);
+  await db.delete(siteSettings).where(eq(siteSettings.key, c.req.param("key")));
+  await db.insert(siteSettings).values({ key: c.req.param("key"), value: JSON.stringify(b), updatedBy: c.get("user")!.sub });
+  await audit(c.env, c.get("user")!.sub, "SETTING_UPDATED", "setting", c.req.param("key"), b);
+  return ok(c, b);
+});
+
 route.get("/me", (c) => ok(c, { adminRole: c.get("adminRole"), roles: ADMIN_ROLES }));
 
 /* ─────────── filters shared by stats/applications/export ─────────── */
-async function filteredApps(c: any) {
+export async function filteredApps(c: any) {
   const q = c.req.query();
   const db = drizzle(c.env.DB);
   let rows = await db.select().from(ulApplications).orderBy(desc(ulApplications.createdAt));
@@ -51,6 +65,8 @@ async function filteredApps(c: any) {
   if (q.source) rows = rows.filter((a) => q.source === "PARTNER" ? !!a.partnerId : a.attributionSource === q.source);
   if (q.minAmount) rows = rows.filter((a) => (inr(a.amountPaise) ?? 0) >= Number(q.minAmount));
   if (q.maxAmount) rows = rows.filter((a) => (inr(a.amountPaise) ?? 0) <= Number(q.maxAmount));
+  if (q.partnerId) rows = rows.filter((a) => a.partnerId === q.partnerId);
+  if (q.assignedTo) rows = rows.filter((a) => a.assignedTo === q.assignedTo);
   if (q.search) {
     const s = q.search.toLowerCase();
     rows = rows.filter((a) => a.applicationNo.toLowerCase().includes(s) || (a.fullName ?? "").toLowerCase().includes(s) || a.mobile.includes(s) || (a.lenderReference ?? "").toLowerCase().includes(s));
