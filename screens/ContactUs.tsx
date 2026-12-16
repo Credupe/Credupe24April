@@ -11,7 +11,7 @@ const categories = [
   { id: 4, icon: HelpCircle, title: "General Enquiry", desc: "Anything else — press, media, feedback, or technical issues." },
 ];
 
-const interests = ["Personal Loan", "Home Loan", "Business Loan", "Credit Cards", "Education Loan", "Partner with Us", "Career Enquiry"];
+const interests = ["Individual Unsecured Loan", "Partner with Us", "Career Enquiry"];
 
 const fadeUp = {
   initial: { opacity: 0, y: 30 },
@@ -288,7 +288,7 @@ const ContactUs = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
           {[
             { title: "Loan Products", icon: Briefcase },
-            { title: "Credit Cards", icon: GraduationCap },
+            { title: "Unsecured Loans", icon: GraduationCap },
             { title: "EMI Calculator", icon: HelpCircle },
             { title: "Help Centre", icon: MessageSquare },
           ].map((link) => (

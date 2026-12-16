@@ -19,6 +19,11 @@
 - Partner: 7-step onboarding by partner type at /partner-gateway (auto-save, dynamic docs, NDA+Referral acceptance w/ IP/timestamp/hash, bank w/ IFSC/name-match); CRP000001 IDs; dashboard tabs Overview+funnel, Customers & Leads (refer customer), Referral (link/QR/WhatsApp/SMS/email), Earnings & Payouts, Documents & Agreements, Profile change requests
 - Secured loan pages (home, LAP, car, used car, two-wheeler, gold) + old personal-loan redirect to /unsecured-loans; removed from nav/footer/search/cards
 
+## Update (2026-12-16, round 3)
+- Platform now offers ONLY Individual Unsecured Loans: removed Education/Business/Micro/Personal/secured loan pages, Credit Cards, Loan Intelligence, study-abroad/study-in-India pages (routes deleted; old URLs redirect to /unsecured-loans, other calculators → /calculators)
+- Navbar/footer/search/homepage/contact/partner dashboard/mobile app lists cleaned; backend accepts only PERSONAL_LOAN (ACTIVE_LOAN_TYPES) for new leads, legacy applications and products; UI-config toggles for removed products dropped
+- Login credentials panel (components/DemoCredentials.tsx) under /login, /employee-login, /apply mobile step, /partner-gateway; hide with NEXT_PUBLIC_HIDE_DEMO_CREDENTIALS=true
+
 ## Mocked / simulated
 - CIBIL bureau pull (deterministic simulated score), PAN verification (format only), bank verification (format + name match), e-sign (click-accept with audit), API lender handoff without apiEndpoint (SIM reference), SMS OTP in non-prod (123456)
 

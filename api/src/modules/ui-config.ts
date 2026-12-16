@@ -11,54 +11,14 @@ const route = new Hono<AppEnv>();
 // Default configuration fallback
 const DEFAULT_CONFIG = {
   navbar: {
-    hideCarLoan: false,
-    hideUsedCarLoan: false,
-    hideTwoWheelerLoan: false,
-    hideGoldLoan: false,
-    hideBusinessLoans: false,
-    hideHomeLoan: false,
-    hideLoanAgainstProperty: false,
-    hideCreditCard: false,
-    hideLoanIntelligence: false,
     hideMyPortfolio: false,
     hideAllTabs: false,
-    educationLoan: {
-      hideUnionBankOfIndia: false,
-      hideAxisBank: false,
-      hideICICIBank: false,
-      hideIDFCFirstBank: false,
-      hideCredilaHDFC: false,
-      hideAvanse: false,
-      hideInCred: false,
-      hideProdigyFinance: false,
-      hideMpowerFinance: false,
-      hideStateBankOfIndia: false,
-      hideBankOfBaroda: false,
-    },
-    personalLoan: {
-      hideHDFCBank: false,
-      hideICICIBank: false,
-      hideStateBankOfIndia: false,
-      hideAxisBank: false,
-      hideKotakMahindraBank: false,
-      hideBajajFinserv: false,
-      hideTataCapital: false,
-      hideIndusIndBank: false,
-      hideYesBank: false,
-      hidePunjabNationalBank: false,
-    },
   },
   sections: {
     hidePartnerStats: false,
     hideWallOfWin: false,
     hideBankingEcosystem: false,
     hideStatsSection: false,
-    hideCreditCardSection: false,
-    hideFooterCarLoan: false,
-    hideFooterTwoWheelerLoan: false,
-    hideFooterBusinessLoan: false,
-    hideFooterGoldLoan: false,
-    hideFooterCreditCard: false,
     hideAboutUsCompanyStats: false,
     hideAboutUsStats: false,
     hideAboutUsFounders: false,
@@ -66,12 +26,6 @@ const DEFAULT_CONFIG = {
     hideAboutUsInvestors: false,
     hideAboutUsPress: false,
     hideCareersSalaryPerk: false,
-    hideProductCarLoan: false,
-    hideProductUsedCarLoan: false,
-    hideProductTwoWheelerLoan: false,
-    hideProductGoldLoan: false,
-    hideProductBusinessLoan: false,
-    hideProductMicroLoan: false,
     hideAllFooterLinks: false,
     hideCreduAi: false,
     hideHeroCtas: false,
@@ -80,26 +34,28 @@ const DEFAULT_CONFIG = {
   },
 };
 
+// Only toggles that still exist in DEFAULT_CONFIG are applied (removed product toggles are ignored).
+function buildConfig(rows: { config: string; value: boolean }[]) {
+  const configObj: any = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  for (const row of rows) {
+    const parts = row.config.split(".");
+    let current: any = configObj;
+    let valid = true;
+    for (let i = 0; i < parts.length - 1 && valid; i++) {
+      if (typeof current[parts[i]] !== "object") valid = false;
+      else current = current[parts[i]];
+    }
+    if (valid && typeof current[parts[parts.length - 1]] === "boolean") current[parts[parts.length - 1]] = row.value;
+  }
+  return configObj;
+}
+
 // GET /api/v1/ui-config
 route.get("/", async (c) => {
   const db = drizzle(c.env.DB);
   const rows = await db.select().from(uiConfigs);
 
-  // Start with default config and overlay database values
-  const configObj = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-
-  for (const row of rows) {
-    const parts = row.config.split(".");
-    let current: any = configObj;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!current[part]) current[part] = {};
-      current = current[part];
-    }
-    current[parts[parts.length - 1]] = row.value;
-  }
-
-  return ok(c, configObj);
+  return ok(c, buildConfig(rows as any));
 });
 
 // PATCH /api/v1/ui-config (Admin only)
@@ -110,6 +66,9 @@ route.patch("/", requireAuth, requireRole("ADMIN"), async (c) => {
   }
 
   const { key, value } = body;
+  const probe = buildConfig([{ config: key, value: !value }]);
+  const leaf = key.split(".").reduce((o: any, k: string) => (o == null ? undefined : o[k]), probe);
+  if (leaf !== !value) return fail(c, 400, "BAD_REQUEST", "Unknown or removed toggle");
   const db = drizzle(c.env.DB);
 
   // Upsert the specific toggle row
@@ -130,19 +89,7 @@ route.patch("/", requireAuth, requireRole("ADMIN"), async (c) => {
 
   // Re-fetch all and return full object to keep frontend store in sync
   const rows = await db.select().from(uiConfigs);
-  const configObj = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-  for (const row of rows) {
-    const parts = row.config.split(".");
-    let current: any = configObj;
-    for (let i = 0; i < parts.length - 1; i++) {
-      const part = parts[i];
-      if (!current[part]) current[part] = {};
-      current = current[part];
-    }
-    current[parts[parts.length - 1]] = row.value;
-  }
-
-  return ok(c, configObj);
+  return ok(c, buildConfig(rows as any));
 });
 
 export default route;

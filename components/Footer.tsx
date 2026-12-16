@@ -7,10 +7,8 @@ const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
 const footerLinks = {
   "Products": [
-    { label: "Education Loan", href: "/education-loan" },
     { label: "Individual Unsecured Loans", href: "/unsecured-loans" },
-    { label: "Business Loan", href: "/business-loan" },
-    { label: "Credit Cards", href: "/credit-cards" },
+    { label: "Apply Now", href: "/apply" },
   ],
   "Quick Links": [
     { label: "Credit Score", href: "/credit-score" },

@@ -20,7 +20,7 @@ import { credupeApi, CredupeApiError } from "@/lib/credupe-api";
 type Tab = "home" | "leads" | "referral" | "earnings" | "leaderboard" | "documents" | "profile";
 
 const LOAN_TYPE_LABEL: Record<string, string> = {
-  PERSONAL_LOAN: "Personal Loan",
+  PERSONAL_LOAN: "Individual Unsecured Loan",
   HOME_LOAN: "Home Loan",
   LOAN_AGAINST_PROPERTY: "Loan Against Property",
   BUSINESS_LOAN: "Business Loan",
@@ -339,9 +339,7 @@ export default function PartnerDashboard() {
                     onChange={(e) => setLeadForm({ ...leadForm, loanType: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50"
                   >
-                    {Object.entries(LOAN_TYPE_LABEL).map(([key, label]) => (
-                      <option key={key} value={key}>{label}</option>
-                    ))}
+                    <option value="PERSONAL_LOAN">{LOAN_TYPE_LABEL.PERSONAL_LOAN}</option>
                   </select>
                 </div>
                 <div>
@@ -482,7 +480,7 @@ function HomeTab({ home, onNewLeadClick }: { home: any; onNewLeadClick: () => vo
           {[
             { label: "New Lead", icon: Users, onClick: onNewLeadClick },
             { label: "Calculators", icon: ListChecks, href: "/calculators" },
-            { label: "Loan Products", icon: FileText, href: "/loan-intelligence" },
+            { label: "Loan Products", icon: FileText, href: "/unsecured-loans" },
             { label: "Credit Score", icon: BadgeCheck, href: "/credit-score" },
           ].map((q) => {
             const Component = q.onClick ? "button" : "a";

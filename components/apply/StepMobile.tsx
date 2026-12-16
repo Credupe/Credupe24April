@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DemoCredentials from "@/components/DemoCredentials";
 import { credupeApi } from "@/lib/credupe-api";
 import { Field, inputCls, PrimaryButton, ErrorBox } from "./ApplyStepper";
 
@@ -63,6 +64,7 @@ const StepMobile = ({ onVerified }: { onVerified: () => void }) => {
           </>
         )}
       </div>
+      <DemoCredentials accounts={[{ owner: "Customer", login: "Any valid 10-digit mobile (starts 6-9)", note: "OTP 123456 (test mode)" }]} />
       <p className="text-xs text-muted-foreground">By continuing you agree to Credupe's Terms and Privacy Policy and to be contacted about your application.</p>
     </div>
   );

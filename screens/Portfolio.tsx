@@ -670,7 +670,7 @@ const Portfolio = () => {
                       Ranked by total borrowing cost, approval probability and profile fit — re-ranked using your current EMI burden ({inrFull(data.summary.totalEmi)}/mo).
                     </p>
                   </div>
-                  <Link to="/car-loan" className="text-xs font-semibold text-primary hover:underline">Change loan type →</Link>
+                  <Link to="/apply" className="text-xs font-semibold text-primary hover:underline">Change loan type →</Link>
                 </div>
                 <div className="divide-y divide-border" data-testid="portfolio-top3">
                   {topOffers.map((o) => (
@@ -717,8 +717,8 @@ const Portfolio = () => {
               We'll keep watching rates 24/7. The moment a better offer appears — you'll know.
             </h2>
           </div>
-          <Link to="/loan-intelligence" data-testid="portfolio-learn-more" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[hsl(var(--purple-deep))] text-sm font-semibold hover:bg-white/95 transition-colors">
-            How Credu intelligence works
+          <Link to="/unsecured-loans" data-testid="portfolio-learn-more" className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white text-[hsl(var(--purple-deep))] text-sm font-semibold hover:bg-white/95 transition-colors">
+            Explore Unsecured Loans
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

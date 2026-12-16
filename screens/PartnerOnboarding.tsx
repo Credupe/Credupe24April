@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DemoCredentials, { ADMIN_PARTNER_ACCOUNTS } from "@/components/DemoCredentials";
 import { CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
@@ -31,6 +32,7 @@ const PartnerOnboarding = () => {
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Credupe Partner Programme</p>
           <h1 className="text-2xl md:text-3xl font-bold mt-1">Become a referral partner</h1>
+          {!user && <div className="mt-3 max-w-xl"><DemoCredentials accounts={[ADMIN_PARTNER_ACCOUNTS[2], { owner: "New partner OTPs", login: "Mobile OTP 123456", note: "email OTP shown on screen in test mode" }]} /></div>}
           {!user && <p className="text-sm text-muted-foreground mt-1">Already registered? <Link to="/login" className="text-primary font-semibold" data-testid="po-login-link">Partner login</Link> to resume.</p>}
           {state && <p className="text-sm text-muted-foreground mt-1" data-testid="po-partner-id">Partner ID <b>{state.partner.partnerCode}</b> · {humanize(state.partner.partnerStatus)}</p>}
         </div>

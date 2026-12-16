@@ -16,7 +16,7 @@
 
 import type { BulkLeadItem } from "../api/credupe";
 
-const LOAN_TYPES = ["PERSONAL_LOAN", "HOME_LOAN", "BUSINESS_LOAN", "CAR_LOAN", "GOLD_LOAN"];
+const LOAN_TYPES = ["PERSONAL_LOAN"];
 
 const HEADER_ALIASES: Record<string, keyof BulkLeadItem> = {
   customername: "customerName",

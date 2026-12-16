@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/d1";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppEnv } from "../env";
-import { loanApplications, applicationStatusHistory, LOAN_TYPES, APPLICATION_STATUSES, users, customerProfiles, partnerProfiles, leads } from "../db/schema";
+import { loanApplications, applicationStatusHistory, ACTIVE_LOAN_TYPES as LOAN_TYPES, APPLICATION_STATUSES, users, customerProfiles, partnerProfiles, leads } from "../db/schema";
 import { ok, fail } from "../lib/envelope";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { newId, newReferenceNo } from "../lib/ids";

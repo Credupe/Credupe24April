@@ -10,9 +10,7 @@ import { useTheme } from "@/components/ThemeProvider";
 const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
 const navItems = [
-  { label: "Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }, { label: "Education Loan", href: "/education-loan" }] },
-  { label: "Business Loans", hasDropdown: true, icon: Store, dropdownItems: [{ label: "Business Loan", href: "/business-loan" }, { label: "Micro Loan", href: "/micro-loan" }] },
-  { label: "Credit Cards", hasDropdown: true, icon: CreditCard, dropdownItems: [{ label: "Credit Cards", href: "/credit-cards" }] },
+  { label: "Unsecured Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }] },
   { label: "Credit Score", hasDropdown: false, icon: BarChart3, href: "/credit-score" },
   { label: "Calculators", hasDropdown: false, icon: Building2, href: "/calculators" },
   { label: "My Portfolio", hasDropdown: false, icon: LayoutDashboard, href: "/portfolio", highlight: true },
@@ -48,12 +46,6 @@ const Navbar = () => {
   const filteredNavItems = navItems
     .filter((item) => {
       if (config.navbar?.hideAllTabs) {
-        return false;
-      }
-      if (item.label === "Business Loans" && config.navbar?.hideBusinessLoans === true) {
-        return false;
-      }
-      if (item.label === "Credit Cards" && config.navbar?.hideCreditCard === true) {
         return false;
       }
       if (item.label === "My Portfolio" && config.navbar?.hideMyPortfolio === true) {
@@ -103,12 +95,6 @@ const Navbar = () => {
             </div>
             {!config.navbar?.hideAllTabs && (
               <div className="hidden sm:flex items-center gap-6">
-                {!config.navbar?.hideLoanIntelligence && (
-                  <Link to="/loan-intelligence" data-testid="topbar-loan-intelligence" className="hover:underline font-medium inline-flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Loan Intelligence
-                  </Link>
-                )}
                 <Link to="/about-us" className="hover:underline font-medium">About Us</Link>
                 <Link to="/careers" className="hover:underline font-medium">Careers</Link>
                 <Link to="/contact-us" className="hover:underline font-medium">Contact Us</Link>

@@ -23,11 +23,7 @@ interface LoanCategory {
 }
 
 const CATEGORIES: LoanCategory[] = [
-  { key: "PERSONAL_LOAN", title: "Personal Loan", caption: "Up to ₹50L · from 10.49%", icon: "₹" },
-  { key: "HOME_LOAN", title: "Home Loan", caption: "Up to ₹5Cr · from 8.35%", icon: "⌂" },
-  { key: "BUSINESS_LOAN", title: "Business Loan", caption: "Up to ₹1Cr · from 13.99%", icon: "▤" },
-  { key: "CAR_LOAN", title: "Car Loan", caption: "Up to ₹50L · from 8.75%", icon: "⛟" },
-  { key: "GOLD_LOAN", title: "Gold Loan", caption: "Up to ₹20L · from 9.50%", icon: "✦" },
+  { key: "PERSONAL_LOAN", title: "Individual Unsecured Loan", caption: "₹50,000 – ₹15,00,000", icon: "₹" },
 ];
 
 const STATUS_COLOR: Record<string, "success" | "warning" | "danger"> = {

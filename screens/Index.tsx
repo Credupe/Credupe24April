@@ -3,8 +3,6 @@ import UnsecuredHero from "@/components/ul/UnsecuredHero";
 import LoanPurposesSection from "@/components/ul/LoanPurposesSection";
 import TrustStrip from "@/components/ul/TrustStrip";
 import DigitalBankingSection from "@/components/DigitalBankingSection";
-import ProductCardsSection from "@/components/ProductCardsSection";
-import CreditCardBanner from "@/components/CreditCardBanner";
 import CreditScoreSection from "@/components/CreditScoreSection";
 import EMICalculator from "@/components/EMICalculator";
 import StatsSection from "@/components/StatsSection";
@@ -26,8 +24,6 @@ const Index = () => {
         <LoanPurposesSection />
         <CreditScoreSection />
         <DigitalBankingSection />
-        <ProductCardsSection />
-        <CreditCardBanner />
         <BecomePartner />
         <EMICalculator />
         <WallOfWin />

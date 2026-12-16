@@ -8,6 +8,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DemoCredentials, { ADMIN_PARTNER_ACCOUNTS } from "@/components/DemoCredentials";
 import { Link, useNavigate } from "react-router-dom";
 import { ShieldCheck, Briefcase, Lock, Mail, Loader2, AlertCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -137,9 +138,8 @@ export default function EmployeeLogin() {
             </div>
           </form>
 
-          <div className="mt-6 rounded-xl border border-dashed border-border p-4 text-[11px] text-muted-foreground" data-testid="employee-login-demo-hint">
-            <div className="font-bold text-foreground mb-1">Demo credentials</div>
-            <code className="block">employee@credupe.local · Employee@123</code>
+          <div className="mt-6">
+            <DemoCredentials accounts={ADMIN_PARTNER_ACCOUNTS.slice(0, 2)} onPick={(a) => { setEmail(a.login); setPassword(a.password ?? ""); }} />
           </div>
         </div>
       </main>

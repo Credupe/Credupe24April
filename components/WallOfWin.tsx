@@ -6,7 +6,7 @@ const testimonials = [
   { name: "Rajesh K.", role: "Home Loan Customer", text: "Got my home loan approved in just 3 days. The process was seamless and transparent.", rating: 5 },
   { name: "Priya S.", role: "Personal Loan Customer", text: "Best interest rates I found anywhere. CreduPe made comparison so easy.", rating: 5 },
   { name: "Amit D.", role: "Business Loan Customer", text: "My business loan was disbursed within a week. Exceptional support throughout.", rating: 5 },
-  { name: "Sneha M.", role: "Credit Card Customer", text: "Found the perfect credit card for my needs. The recommendations were spot on.", rating: 4 },
+  { name: "Sneha M.", role: "Unsecured Loan Customer", text: "Compared multiple lenders in one place and picked the best offer. The recommendations were spot on.", rating: 4 },
   { name: "Vikram P.", role: "Education Loan Customer", text: "Funded my daughter's overseas education with the best rates available.", rating: 5 },
   { name: "Anita R.", role: "Car Loan Customer", text: "Drove my dream car home thanks to CreduPe's quick car loan process.", rating: 5 },
 ];

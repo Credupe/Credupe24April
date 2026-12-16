@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/d1";
 import { and, eq, like, or } from "drizzle-orm";
 import type { AppEnv } from "../env";
-import { loanProducts, lenders, LOAN_TYPES } from "../db/schema";
+import { loanProducts, lenders, ACTIVE_LOAN_TYPES as LOAN_TYPES } from "../db/schema";
 import { ok, fail } from "../lib/envelope";
 import { requireAuth, requireRole, optionalAuth } from "../middleware/auth";
 import { verifyJwt } from "../lib/jwt";
@@ -67,9 +67,7 @@ route.get("/", optionalAuth, async (c) => {
   if (lenderId) {
     whereClauses.push(eq(loanProducts.lenderId, lenderId));
   }
-  if (loanType && LOAN_TYPES.includes(loanType)) {
-    whereClauses.push(eq(loanProducts.loanType, loanType));
-  }
+  whereClauses.push(eq(loanProducts.loanType, "PERSONAL_LOAN"));
   if (search) {
     whereClauses.push(
       or(

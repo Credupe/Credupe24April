@@ -31,6 +31,8 @@ export const LOAN_TYPES = [
   "CAR_LOAN", "USED_CAR_LOAN", "TWO_WHEELER_LOAN", "EDUCATION_LOAN",
   "GOLD_LOAN", "MICRO_LOAN", "CREDIT_CARD",
 ] as const;
+/** Only Individual Unsecured Loans are offered; other types are retained for historical records. */
+export const ACTIVE_LOAN_TYPES = ["PERSONAL_LOAN"] as const;
 export const APPLICATION_STATUSES = [
   "LEAD", "LOGIN", "DOC_PENDING", "UNDER_REVIEW",
   "APPROVED", "REJECTED", "DISBURSED", "CANCELLED",

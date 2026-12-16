@@ -16,11 +16,7 @@ import { inr, pct } from "../lib/format";
 import Toast from "react-native-toast-message";
 
 const LOAN_TYPES = [
-  { key: "PERSONAL_LOAN", label: "Personal" },
-  { key: "HOME_LOAN", label: "Home" },
-  { key: "BUSINESS_LOAN", label: "Business" },
-  { key: "CAR_LOAN", label: "Car" },
-  { key: "GOLD_LOAN", label: "Gold" },
+  { key: "PERSONAL_LOAN", label: "Unsecured" },
 ];
 
 interface Props {

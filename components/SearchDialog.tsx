@@ -4,24 +4,19 @@ import { Search, ArrowRight } from "lucide-react";
 const searchIllustration = "/assets/search-illustration.png";
 const searchablePages = [
   { label: "Individual Unsecured Loans", href: "/unsecured-loans", category: "Loans" },
-  { label: "Education Loan", href: "/education-loan", category: "Loans" },
-  { label: "Business Loan", href: "/business-loan", category: "Loans" },
-  { label: "Micro Loan", href: "/micro-loan", category: "Loans" },
-  { label: "Credit Cards", href: "/credit-cards", category: "Cards" },
+  { label: "Apply for an Unsecured Loan", href: "/apply", category: "Loans" },
   { label: "Credit Score", href: "/credit-score", category: "Credit" },
   { label: "Calculators", href: "/calculators", category: "Tools" },
   { label: "About Us", href: "/about-us", category: "Company" },
   { label: "Contact Us", href: "/contact-us", category: "Company" },
-  { label: "Personal Loan EMI Calculator", href: "/calculator/personal-loan-emi-calculator", category: "Tools" },
-  { label: "Home Loan EMI Calculator", href: "/calculator/home-loan-emi-calculator", category: "Tools" },
-  { label: "Business Loan EMI Calculator", href: "/calculator/business-loan-emi-calculator", category: "Tools" },
+  { label: "Unsecured Loan EMI Calculator", href: "/calculator/personal-loan-emi-calculator", category: "Tools" },
 ];
 
 const quickLinks = [
   { label: "Individual Unsecured Loans", href: "/unsecured-loans" },
   { label: "Credit Score", href: "/credit-score" },
   { label: "EMI Calculator", href: "/calculators" },
-  { label: "Credit Cards", href: "/credit-cards" },
+  { label: "Apply Now", href: "/apply" },
 ];
 
 interface SearchDialogProps {

@@ -21,7 +21,7 @@ interface Props {
   onCreate: () => void;
 }
 
-const LOAN_TYPES_FILTER = ["ALL", "PERSONAL_LOAN", "HOME_LOAN", "BUSINESS_LOAN", "CAR_LOAN", "GOLD_LOAN"] as const;
+const LOAN_TYPES_FILTER = ["ALL", "PERSONAL_LOAN"] as const;
 type LoanTypeFilter = (typeof LOAN_TYPES_FILTER)[number];
 
 export const AdminProductsScreen: React.FC<Props> = ({ onBack, onEdit, onCreate }) => {
