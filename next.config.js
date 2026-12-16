@@ -9,6 +9,9 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
   allowedDevOrigins: [
      "localhost",
+     "*.preview.emergentagent.com",
+     "*.preview.emergentcf.cloud",
+     "*.*.preview.emergentcf.cloud",
   ],
   experimental: {
     optimizePackageImports: [

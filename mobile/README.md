@@ -75,7 +75,7 @@ Same credentials as the web app — see `/app/memory/test_credentials.md`.
 - `CommissionsScreen` — Live ledger of commission rows with status filter (ALL/PENDING/APPROVED/PAID/CANCELLED), KPI hero
 
 ### Public (no-auth)
-- `PublicQuoteScreen` — Deep-link target for `https://credupe-app.preview.emergentagent.com/q/:slug` and `credupe://q/:slug`. Renders the shared quote (best-rate hero + ranked offers, PII stripped) and CTAs into the app.
+- `PublicQuoteScreen` — Deep-link target for `https://repo-snapshot-25--1vh582a8.preview.emergentagent.com/q/:slug` and `credupe://q/:slug`. Renders the shared quote (best-rate hero + ranked offers, PII stripped) and CTAs into the app.
 
 ### Both modes
 - `ProfileScreen` — User card, Notifications entry, KYC entry (customer), theme picker, sign-out

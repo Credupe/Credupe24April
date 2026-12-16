@@ -14,7 +14,7 @@ interface Props {
 
 /**
  * Public, unauthenticated quote-share view.
- * Reached via `credupe://q/<slug>` or `https://credupe-app.preview.emergentagent.com/q/<slug>`.
+ * Reached via `credupe://q/<slug>` or `https://repo-snapshot-25--1vh582a8.preview.emergentagent.com/q/<slug>`.
  */
 export const PublicQuoteScreen: React.FC<Props> = ({ slug, onOpenLogin }) => {
   const { colors, mode, toggle } = useTheme();

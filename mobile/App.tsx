@@ -305,14 +305,14 @@ const Root: React.FC = () => {
   /**
    * Deep-link routing — handles three URL shapes:
    *   credupe://q/<slug>
-   *   https://credupe-app.preview.emergentagent.com/q/<slug>
+   *   https://repo-snapshot-25--1vh582a8.preview.emergentagent.com/q/<slug>
    *   exp://…/--/q/<slug>   (development with Expo Go)
    */
   const linking: LinkingOptions<RootStackParamList> = {
     prefixes: [
       Linking.createURL("/"),
       "credupe://",
-      "https://credupe-app.preview.emergentagent.com",
+      "https://repo-snapshot-25--1vh582a8.preview.emergentagent.com",
     ],
     config: {
       screens: {
