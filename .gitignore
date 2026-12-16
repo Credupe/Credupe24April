@@ -84,3 +84,8 @@ notes
 notes_R2
 
 
+*.env
+credentials.json
+*.pem
+*.key
+.credentials
