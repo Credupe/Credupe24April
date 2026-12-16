@@ -1,16 +1,28 @@
-# Credupe – Preview Setup
-## Original request
-Load the preview from the shared repo; keep the language and code structure exactly as is.
-## Stack (unchanged)
-- Web: Next.js 16 (root, app/ + screens/), TypeScript, Tailwind, shadcn
-- API: Hono on Cloudflare Workers (api/), Drizzle + D1, run locally with `wrangler dev --local`
-- Mobile: Expo (mobile/) – not run in preview
-## Preview wiring (2026-12-16)
-- /app/frontend/package.json: launcher only; `yarn start` runs `next dev` from /app on :3000
-- /app/backend/server.py: launcher only; starts wrangler dev on 127.0.0.1:8787 and proxies :8001 /api/* to it
-- api/.dev.vars (gitignored): ENV=development + random JWT secrets
-- Local D1 migrations 0001–0010 applied (empty DB, no seed data)
-- next.config.js: preview hosts added to allowedDevOrigins
+# Credupe – Individual Unsecured Loans Marketplace
+
+## Original requests
+1. Load the preview from the repo; keep language & code structure unchanged.
+2. Enhance existing platform per "Credupe Complete Development Brief" (unified unsecured-loan journey, lender marketplace, admin, partner module). Keep existing UI/stack (Next.js + Tailwind/shadcn, Hono on Cloudflare Workers + D1 + Drizzle). User choices: keep codebase structure per doc (Tailwind), backend in existing Hono+D1 API, all 5 phases, hide secured-loan pages completely, simulated bureau labelled as test.
+
+## Architecture (unchanged stack)
+- Web: Next.js 16 app/ → screens/ (alias @/pages), components/, lib/credupe-api.ts
+- API: api/src (Hono). New: modules/ul-journey.ts (/api/v1/ul), modules/ul-admin.ts (/api/v1/admin/ul), modules/partner-program.ts (/api/v1/partner-program), lib/ul.ts (matching engine, PII AES-GCM, status/notification/commission engine)
+- DB: migration api/migrations/0011_unsecured_loans.sql (loan_purposes, ul_applications, ul_bureau_reports, ul_offers, ul_status_history, ul_handoffs, partner_doc_requirements, agreement_templates, partner_agreements, commission_rate_cards, partner_commission_ledger, partner_payout_runs, partner_change_requests; ALTERs on lenders, users.admin_role, partner_profiles). Local seed: api/scripts/seed.sql
+- New secret: PII_ENCRYPTION_KEY (api/.dev.vars locally; must be set as Worker secret in staging/prod)
+- Preview launchers: /app/frontend (yarn start → next dev), /app/backend/server.py (wrangler dev + proxy)
+
+## Implemented (2026-12-16)
+- Homepage hero "One Loan. Every Purpose.", ₹50k–₹15L range, configurable purpose cards (all → /apply?purpose=), LSP trust/disclosure strip with live lenders
+- /apply unified journey: mobile OTP → basic (PAN encrypted, hash) → requirement → bureau consent (SIMULATED, versioned consent record) → matching (eligible / needs info / ineligible) → offers comparison → consent to share → handoff (API/redirect/manual, idempotent) ; resume, returning customer pre-fill & top-up, duplicate/fraud flags, referral ?ref= first-touch attribution
+- Customer dashboard: applications + timeline, pending actions, active loans (post-disbursement), notifications, profile, withdraw
+- Admin: Overview/MIS with filters, lender performance, purpose distribution, stale SLA; applications (detail, status update, attribution correction, CSV export); lender config (eligibility rules, integration mode, fees, SLA, webhook secret); purposes; users & roles (6 roles, sensitive-data restriction); partners (review, doc verify, status workflow 11 states, remarks, audit, change requests, KYC checklist & agreement versioning); commissions (versioned rate cards, ledger approve/reverse, payout runs maker-checker, CSV export)
+- Partner: 7-step onboarding by partner type at /partner-gateway (auto-save, dynamic docs, NDA+Referral acceptance w/ IP/timestamp/hash, bank w/ IFSC/name-match); CRP000001 IDs; dashboard tabs Overview+funnel, Customers & Leads (refer customer), Referral (link/QR/WhatsApp/SMS/email), Earnings & Payouts, Documents & Agreements, Profile change requests
+- Secured loan pages (home, LAP, car, used car, two-wheeler, gold) + old personal-loan redirect to /unsecured-loans; removed from nav/footer/search/cards
+
+## Mocked / simulated
+- CIBIL bureau pull (deterministic simulated score), PAN verification (format only), bank verification (format + name match), e-sign (click-accept with audit), API lender handoff without apiEndpoint (SIM reference), SMS OTP in non-prod (123456)
+
 ## Backlog
-- Seed local D1 with admin/partner/test data if needed
-- Add secrets (Resend, SMS providers, R2) for OTP/email/docs flows in preview
+- P0: real bureau (CIC) integration, real PAN/bank (penny-drop) verification, Aadhaar e-sign provider, real lender API adapters
+- P1: KFS display from lender, cooling-off tracking, SMS/WhatsApp/email notification templates, regional languages
+- P2: drizzle meta snapshot regeneration for 0011, mobile app (Expo) parity

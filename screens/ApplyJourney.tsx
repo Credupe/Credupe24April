@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -47,12 +47,14 @@ const ApplyJourney = () => {
   }, [params, purposeSlug]);
 
   const role = (user as any)?.user_metadata?.role;
+  const started = useRef(false);
+  const startOnce = useCallback(() => { if (started.current) return; started.current = true; load(); }, [load]);
   useEffect(() => {
     if (!isReady || detail) return;
-    if (user && role === "CUSTOMER") load();
-  }, [isReady, user, role, detail, load]);
+    if (user && role === "CUSTOMER") startOnce();
+  }, [isReady, user, role, detail, startOnce]);
 
-  const onVerified = () => { refreshCredupeAuth(); load(); };
+  const onVerified = () => { refreshCredupeAuth(); startOnce(); };
   const patchApp = (a: any, next: number) => { setDetail({ ...detail, application: a }); setStep(next); };
   const closed = detail && ["REJECTED", "DISBURSED", "CUSTOMER_WITHDRAWN"].includes(detail.application.status);
 

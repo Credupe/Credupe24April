@@ -96,7 +96,7 @@ route.post("/otp/send", async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const mobile = String(body?.mobile ?? "").replace(/\D/g, "").slice(-10);
   if (!MOBILE_RE.test(mobile)) return fail(c, 400, "VALIDATION_ERROR", "Enter a valid 10-digit Indian mobile number");
-  const isDev = c.env.ENV !== "production";
+  const isDev = c.env.ENV === "development" || c.env.ENV === "local";
   const code = isDev ? "123456" : String(Math.floor(100000 + Math.random() * 900000));
   const db = drizzle(c.env.DB);
   await db.insert(otpCodes).values({
@@ -377,7 +377,7 @@ route.post("/applications/:id/select", async (c) => {
   const cfg = parseConfig(lender.ulConfigJson);
   const key = `${app!.id}:${lender.id}`;
   const prior = (await db.select().from(ulHandoffs).where(eq(ulHandoffs.idempotencyKey, key)).limit(1))[0];
-  if (prior) return ok(c, { ...(await applicationDetail(db, app!)), duplicate: true });
+  if (prior && prior.status !== "FAILED") return ok(c, { ...(await applicationDetail(db, app!)), duplicate: true });
 
   await db.update(ulOffers).set({ selected: false }).where(eq(ulOffers.applicationId, app!.id));
   await db.update(ulOffers).set({ selected: true }).where(eq(ulOffers.id, offer.id));
@@ -416,12 +416,22 @@ route.post("/applications/:id/select", async (c) => {
     status = redirectUrl ? "REDIRECTED" : "QUEUED_FOR_OPS";
     response = { simulated: !tpl };
   }
-  await db.insert(ulHandoffs).values({
-    id: newId("ulh"), applicationId: app!.id, lenderId: lender.id, mode, idempotencyKey: key, status, lenderReference, redirectUrl,
-    requestSummaryJson: JSON.stringify({ applicationNo: app!.applicationNo, mobile: `XXXXXX${app!.mobile.slice(-4)}`, amountInr: inr(app!.amountPaise) }),
-    responseSummaryJson: JSON.stringify(response),
-  });
-  const final = status === "FAILED" ? app! : await setStatus(c.env, app!.id, "LEAD_SUBMITTED", user.sub, `Handed off via ${mode}`, lenderReference ? { lenderReference } : {});
+  const summary = JSON.stringify({ applicationNo: app!.applicationNo, mobile: `XXXXXX${app!.mobile.slice(-4)}`, amountInr: inr(app!.amountPaise) });
+  if (prior) {
+    await db.update(ulHandoffs).set({ status, lenderReference, redirectUrl, responseSummaryJson: JSON.stringify(response), attempts: prior.attempts + 1, updatedAt: new Date().toISOString() }).where(eq(ulHandoffs.id, prior.id));
+  } else {
+    await db.insert(ulHandoffs).values({
+      id: newId("ulh"), applicationId: app!.id, lenderId: lender.id, mode, idempotencyKey: key, status, lenderReference, redirectUrl,
+      requestSummaryJson: summary, responseSummaryJson: JSON.stringify(response),
+    });
+  }
+  if (status === "FAILED") {
+    await db.update(ulApplications).set({ lenderId: null, selectedOfferId: null, currentStep: 5 }).where(eq(ulApplications.id, app!.id));
+    await db.update(ulOffers).set({ selected: false }).where(eq(ulOffers.applicationId, app!.id));
+    await setStatus(c.env, app!.id, "ELIGIBILITY_COMPLETED", user.sub, `Handoff to ${lender.name} failed — customer can retry`);
+    return fail(c, 502, "HANDOFF_FAILED", `We couldn't reach ${lender.name} right now. Please try again or choose another lender.`);
+  }
+  const final = await setStatus(c.env, app!.id, "LEAD_SUBMITTED", user.sub, `Handed off via ${mode}`, lenderReference ? { lenderReference } : {});
   return ok(c, await applicationDetail(db, { ...final, lenderId: lender.id, selectedOfferId: offer.id, currentStep: 6, lenderReference }));
 });
 

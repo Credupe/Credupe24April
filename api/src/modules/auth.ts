@@ -68,6 +68,8 @@ route.post("/register", async (c) => {
       userId: id,
       partnerCode,
       businessName: businessName ?? fallback,
+      partnerStatus: "DRAFT",
+      onboardingStage: 4,
     });
   }
   return ok(c, await issueTokens(c, { id, email, role }), 201);

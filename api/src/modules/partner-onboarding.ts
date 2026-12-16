@@ -463,6 +463,7 @@ route.post("/finalize", async (c) => {
     panLast4,
     bankAccount: bankAccount ? JSON.stringify(bankAccount) : null,
     tier: "BRONZE",
+    partnerStatus: "SUBMITTED",
     onboardingStep,
     kycStatus: "PENDING",
     mobileVerifiedAt: new Date().toISOString(),
