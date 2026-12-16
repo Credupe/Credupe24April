@@ -11,7 +11,6 @@ const route = new Hono<AppEnv>();
 // Default configuration fallback
 const DEFAULT_CONFIG = {
   navbar: {
-    hideMyPortfolio: false,
     hideAllTabs: false,
   },
   sections: {

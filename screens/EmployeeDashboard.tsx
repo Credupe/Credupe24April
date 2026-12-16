@@ -269,7 +269,7 @@ const EmployeeDashboard = () => {
 
     // BYPASS LOGIC: Redirect to employee login if not logged in as employee
     if (!user || (user as any).user_metadata?.role !== "EMPLOYEE") {
-      navigate("/employee-login");
+      navigate("/login");
       return;
     }
 

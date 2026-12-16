@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Search, ChevronDown, CreditCard, Briefcase, BarChart3, Building2, Store, Mail, LogOut, User, Sparkles, LayoutDashboard } from "lucide-react";
+import { Menu, X, Search, ChevronDown, CreditCard, Briefcase, BarChart3, Building2, Store, Mail, LogOut, User, Sparkles, LayoutDashboard, Handshake } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import SearchDialog from "@/components/SearchDialog";
@@ -13,9 +13,7 @@ const navItems = [
   { label: "Unsecured Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }] },
   { label: "Credit Score", hasDropdown: false, icon: BarChart3, href: "/credit-score" },
   { label: "Calculators", hasDropdown: false, icon: Building2, href: "/calculators" },
-  { label: "My Portfolio", hasDropdown: false, icon: LayoutDashboard, href: "/portfolio", highlight: true },
-  { label: "Partner Login", hasDropdown: false, icon: Briefcase, href: "/partner-gateway" },
-  { label: "Employee Login", hasDropdown: false, icon: User, href: "/employee-login" },
+  { label: "Become Our Partner", hasDropdown: false, icon: Handshake, href: "/partner-gateway", highlight: true },
 ];
 
 const Navbar = () => {
@@ -46,9 +44,6 @@ const Navbar = () => {
   const filteredNavItems = navItems
     .filter((item) => {
       if (config.navbar?.hideAllTabs) {
-        return false;
-      }
-      if (item.label === "My Portfolio" && config.navbar?.hideMyPortfolio === true) {
         return false;
       }
       return true;

@@ -30,6 +30,8 @@ const nextConfig = {
       { source: "/study-abroad/:path*", destination: "/unsecured-loans", permanent: false },
       { source: "/study-in-india/:path*", destination: "/unsecured-loans", permanent: false },
       { source: "/mobile/:path*", destination: "/apply", permanent: false },
+      { source: "/portfolio", destination: "/customer-dashboard", permanent: false },
+      { source: "/employee-login", destination: "/login", permanent: false },
       { source: "/mobile-utility-tool/:slug(credit-card|education-loan)", destination: "/apply", permanent: false },
       { source: "/calculator/:slug((?!personal-loan).*)", destination: "/calculators", permanent: false },
     ];

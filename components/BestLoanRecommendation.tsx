@@ -373,12 +373,12 @@ export function BestLoanRecommendation({
               {/* Portfolio CTA */}
               <div className="flex justify-center pt-4">
                 <Link
-                  to="/portfolio"
+                  to="/apply"
                   data-testid="best-loan-rec-portfolio-cta"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-lg shadow-primary/25 hover:opacity-90 transition-opacity"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Check your Portfolio
+                  Apply & compare lenders
                   <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>

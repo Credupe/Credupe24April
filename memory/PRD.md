@@ -27,6 +27,10 @@
 ## Update (round 4)
 - Added unsecured/personal loan content modelled on credupe.com: data/unsecuredLoanContent.ts + components/ul/UlInfoSections.tsx, UlDetailsSections.tsx, UlFaqs.tsx. /unsecured-loans now has what-is + at-a-glance, features & benefits, eligibility, documents, rates/fees/charges + sample EMIs + live lender terms, how it works, EMI calculator, tips, CTA, 12 FAQs. Homepage shows intro, features, steps, eligibility/docs and 6 FAQs.
 
+## Update (round 5)
+- Removed My Portfolio tab + page (/portfolio → /customer-dashboard) and Employee Login tab + page (/employee-login → /login; employees/admins sign in at /login)
+- Navbar "Partner Login" replaced with highlighted "Become Our Partner" → /partner-gateway (7-step onboarding; existing partners use the login link there)
+
 ## Mocked / simulated
 - CIBIL bureau pull (deterministic simulated score), PAN verification (format only), bank verification (format + name match), e-sign (click-accept with audit), API lender handoff without apiEndpoint (SIM reference), SMS OTP in non-prod (123456)
 
