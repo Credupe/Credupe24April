@@ -91,6 +91,8 @@ const AdminDashboard = () => {
       const role = user?.user_metadata?.role;
       if (!user || role !== "ADMIN") {
         navigate("/");
+      } else {
+        credupeApi.ops.me().then((m) => { if (m.adminRole === "EMPLOYEE") navigate("/employee-dashboard"); }).catch(() => {});
       }
     }
   }, [user, isReady, navigate]);

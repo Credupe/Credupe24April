@@ -43,5 +43,9 @@ export const requireRole = (...roles: Array<"CUSTOMER" | "PARTNER" | "ADMIN">): 
     const u = c.get("user");
     if (!u) return fail(c, 401, "UNAUTHENTICATED", "Login required");
     if (!roles.includes(u.role)) return fail(c, 403, "FORBIDDEN", "Insufficient privileges");
+    if (u.role === "ADMIN" && !c.req.path.includes("/ops/")) {
+      const r = await c.env.DB.prepare("SELECT admin_role FROM users WHERE id = ?").bind(u.sub).first<{ admin_role: string | null }>();
+      if (r?.admin_role === "EMPLOYEE") return fail(c, 403, "FORBIDDEN", "Employees can only use the employee workspace");
+    }
     await next();
   };

@@ -125,6 +125,7 @@ route.post("/applications/:id/status", async (c) => {
   const app = (await db.select().from(ulApplications).where(eq(ulApplications.id, c.req.param("id"))).limit(1))[0];
   if (!app || (!isFull(c) && app.assignedTo !== c.get("user")!.sub)) return fail(c, 404, "NOT_FOUND", "Application not found");
   if (!isFull(c) && !EMP_STATUSES.includes(b.status)) return fail(c, 403, "FORBIDDEN", "Your role can only move applications to In Progress, Documents Pending or Under Review");
+  if (["CUSTOMER_WITHDRAWN", "DISBURSED", "REJECTED"].includes(app.status) && c.get("adminRole") !== "SUPER_ADMIN") return fail(c, 409, "INVALID_TRANSITION", "This application is closed and its status can no longer be changed");
   if (b.status === "DISBURSED" && !b.disbursedAmountInr) return fail(c, 400, "VALIDATION_ERROR", "Disbursed amount is required");
   const extra: Record<string, unknown> = {};
   if (b.disbursedAmountInr) { extra.disbursedAmountPaise = Math.round(Number(b.disbursedAmountInr) * 100); extra.disbursedAt = new Date().toISOString(); }

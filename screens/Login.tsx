@@ -103,7 +103,7 @@ const Login = () => {
       } else if (role === "PARTNER") {
         navigate("/partner-dashboard");
       } else if (role === "ADMIN") {
-        credupeApi.ulAdmin.me().then((m) => navigate(["SUPER_ADMIN", "LENDER_MANAGEMENT", "MIS_REPORTING"].includes(m.adminRole) ? "/admin-dashboard" : m.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/employee-dashboard")).catch(() => navigate("/admin-dashboard"));
+        credupeApi.ops.me().then((m) => navigate(["SUPER_ADMIN", "LENDER_MANAGEMENT", "MIS_REPORTING"].includes(m.adminRole) ? "/admin-dashboard" : m.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/employee-dashboard")).catch(() => navigate("/admin-dashboard"));
       } else {
         navigate("/");
       }
@@ -138,7 +138,8 @@ const Login = () => {
           } else if (role === "PARTNER") {
             window.location.href = "/partner-dashboard";
           } else if (role === "ADMIN") {
-            window.location.href = "/admin-dashboard";
+            const me = await credupeApi.ops.me().catch(() => null);
+            window.location.href = me?.adminRole === "EMPLOYEE" ? "/employee-dashboard" : me?.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/admin-dashboard";
           } else {
             window.location.href = "/";
           }
@@ -176,7 +177,7 @@ const Login = () => {
           } else if (role === "PARTNER") {
             window.location.href = "/partner-dashboard";
           } else if (role === "ADMIN") {
-            window.location.href = "/admin-dashboard";
+            window.location.href = (await credupeApi.ops.me().then((m) => m.adminRole === "EMPLOYEE" ? "/employee-dashboard" : m.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/admin-dashboard").catch(() => "/admin-dashboard"));
           } else {
             window.location.href = "/";
           }
@@ -194,7 +195,7 @@ const Login = () => {
                 } else if (role === "PARTNER") {
                   window.location.href = "/partner-dashboard";
                 } else if (role === "ADMIN") {
-                  window.location.href = "/admin-dashboard";
+                  window.location.href = (await credupeApi.ops.me().then((m) => m.adminRole === "EMPLOYEE" ? "/employee-dashboard" : m.adminRole === "OPERATIONS" ? "/operations-dashboard" : "/admin-dashboard").catch(() => "/admin-dashboard"));
                 } else {
                   window.location.href = "/";
                 }

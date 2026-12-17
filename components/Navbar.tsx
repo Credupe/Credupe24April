@@ -218,6 +218,8 @@ const Navbar = () => {
               return (
                 <div key={item.label}>
                   <button
+                    onClick={() => { if (item.href) { setMobileOpen(false); navigate(item.href); } }}
+                    data-testid={`mobile-nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
                     className="flex items-center gap-3 w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
                   >
                     <Icon className="w-4 h-4 text-muted-foreground" />

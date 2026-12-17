@@ -38,3 +38,22 @@
 - P0: real bureau (CIC) integration, real PAN/bank (penny-drop) verification, Aadhaar e-sign provider, real lender API adapters
 - P1: KFS display from lender, cooling-off tracking, SMS/WhatsApp/email notification templates, regional languages
 - P2: drizzle meta snapshot regeneration for 0011, mobile app (Expo) parity
+
+
+## Dec 2026 — Enhancement round (10 areas)
+- Credit fetch experience (CreditFetch.tsx): staged animation, gauge, honest "bureau not connected" state + retry; simulated scores never shown
+- Configurable promo banner (site_settings promo_banner; admin editor in UI Configs); shown only to customers with no applications
+- One-pending-application rule (UI tooltip + API), withdrawal
+- Partner onboarding Back navigation
+- /employee-dashboard (assigned records only) & /operations-dashboard (full) via /api/v1/ops/*; employees blocked from legacy admin routes
+- Partner dashboard home redesign (PartnerHome.tsx, /partner-program/analytics) — awaiting user's reference screenshot
+- Signed referral links (HMAC), click tracking, attribution to customer/lead/application
+- /calculators 4 interactive calculators; /become-partner page; credit-score page PAN+consent
+- Blue/white .dash-blue theme on dashboards only
+- Migration 0012_ops_referrals.sql
+
+## Backlog / open points
+- P0: Real credit bureau provider (user to choose)
+- P1: Referral attribution when customer returns days later on a different device (server-side visitor resolution); legacy unsigned ref links (?ref=CRP000001)
+- P1: Atomic DB guard against duplicate pending applications from concurrent tabs
+- P2: Ops drawer authenticated document download, pagination, error states, history entries for assignment/doc verify, partner analytics period grouping by disbursement date
