@@ -10,7 +10,7 @@ import { users, ulApplications, ulTasks, ulRemarks, leads, partnerProfiles, loan
 import { ok, fail } from "../lib/envelope";
 import { newId } from "../lib/ids";
 import { requireAuth, requireRole } from "../middleware/auth";
-import { STATUS_LABELS, inr, maskMobile, setStatus, audit } from "../lib/ul";
+import { STATUS_LABELS, inr, maskMobile, setStatus, audit, parseConfig } from "../lib/ul";
 import { UL_STATUSES } from "../db/schema";
 import { applicationDetail, serializeApp } from "./ul-journey";
 import { filteredApps } from "./ul-admin";
@@ -43,6 +43,30 @@ async function lookups(db: any) {
 const bucket = (s: string) => (["APPLICATION_STARTED", "DETAILS_SUBMITTED", "BUREAU_CHECK_PENDING", "BUREAU_CHECK_COMPLETED", "ELIGIBILITY_COMPLETED"].includes(s) ? "INCOMPLETE" : PENDING_REVIEW.includes(s) ? "PENDING_REVIEW" : s === "DOCUMENTS_PENDING" ? "DOCUMENTS_PENDING" : PROCESSING.includes(s) ? "PROCESSING" : s);
 
 route.get("/me", (c) => ok(c, { adminRole: c.get("adminRole"), fullAccess: isFull(c), userId: c.get("user")!.sub }));
+
+route.get("/lenders", async (c) => {
+  const deny = needFull(c); if (deny) return deny;
+  const rows = await drizzle(c.env.DB).select().from(lenders);
+  return ok(c, rows.map((l) => {
+    const cfg = parseConfig(l.ulConfigJson);
+    return { id: l.id, name: l.name, lenderType: l.lenderType, active: l.active, ulEnabled: l.ulEnabled, minAmountInr: cfg.minAmountInr ?? null, maxAmountInr: cfg.maxAmountInr ?? null };
+  }));
+});
+
+route.patch("/lenders/:id/amount-limits", async (c) => {
+  const deny = needFull(c); if (deny) return deny;
+  const b = await c.req.json().catch(() => ({}));
+  const min = Number(b?.minAmountInr), max = Number(b?.maxAmountInr);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max <= 0) return fail(c, 400, "VALIDATION_ERROR", "Enter valid minimum and maximum loan amounts");
+  if (min >= max) return fail(c, 400, "VALIDATION_ERROR", "Minimum loan amount must be less than the maximum");
+  const db = drizzle(c.env.DB);
+  const l = (await db.select().from(lenders).where(eq(lenders.id, c.req.param("id"))).limit(1))[0];
+  if (!l) return fail(c, 404, "NOT_FOUND", "Lender not found");
+  const cfg = { ...parseConfig(l.ulConfigJson), minAmountInr: Math.round(min), maxAmountInr: Math.round(max) };
+  await db.update(lenders).set({ ulConfigJson: JSON.stringify(cfg) }).where(eq(lenders.id, l.id));
+  await audit(c.env, c.get("user")!.sub, "LENDER_AMOUNT_LIMITS_UPDATED", "lender", l.id, { minAmountInr: cfg.minAmountInr, maxAmountInr: cfg.maxAmountInr });
+  return ok(c, { id: l.id, minAmountInr: cfg.minAmountInr, maxAmountInr: cfg.maxAmountInr });
+});
 
 route.get("/employees", async (c) => {
   const rows = await drizzle(c.env.DB).select().from(users).where(eq(users.role, "ADMIN"));

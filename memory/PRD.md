@@ -69,3 +69,8 @@
 ## Dec 17 2026 — Post lender-journey completion
 - Completing the lender journey now sets the application to APPROVED (test mode), stores EMI summary; Done/close → /customer-dashboard?completed=<id>
 - Customer dashboard: "Congratulations! Your loan is approved" banner + "Your recent applications" cards (Approved/Disbursed = success, Rejected = not approved, Withdrawn = cancelled, else in progress) above tabs; promos/explore loans remain below
+
+## Dec 17 2026 — Lender amount limits
+- Removed hard-coded ₹50,000–₹15,00,000 mentions (hero, at-a-glance, CTA banner, apply header, become-partner, share message, eligibility row, FAQ)
+- Ops dashboard → Lenders tab (Operations/Super Admin only): edit each lender's min/max loan amount (PATCH /api/v1/ops/lenders/:id/amount-limits, audited)
+- Matching: lenders whose min/max doesn't cover the requested amount are not shown; requirement validation + apply slider use the combined range of active lenders (GET /api/v1/ul/amount-range)

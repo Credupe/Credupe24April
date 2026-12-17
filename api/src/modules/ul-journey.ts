@@ -17,7 +17,7 @@ import { requireAuth } from "../middleware/auth";
 import { sendOTP } from "./sms";
 import { issueTokens } from "./auth";
 import {
-  OPEN_STATUSES, MIN_AMOUNT_INR, MAX_AMOUNT_INR, CONSENT_TEXT, CONSENT_TEXT_VERSION, STATUS_LABELS,
+  OPEN_STATUSES, amountBounds, inAmountRange, CONSENT_TEXT, CONSENT_TEXT_VERSION, STATUS_LABELS,
   encryptPII, decryptPII, maskPan, inr, paise, ageFromDob, parseConfig, evaluateLender, setStatus, audit, verifyReferral, signReferral,
 } from "../lib/ul";
 import { fetchBureau, BureauError, scoreCategory } from "../lib/bureau";
@@ -96,6 +96,8 @@ route.get("/lenders", async (c) => {
   const rows = await db.select().from(lenders).where(and(eq(lenders.active, true), eq(lenders.ulEnabled, true))).orderBy(asc(lenders.displayOrder));
   return ok(c, rows.map(lenderPublic));
 });
+
+route.get("/amount-range", async (c) => ok(c, await amountBounds(c.env)));
 
 route.get("/consent-text", (c) => ok(c, { version: CONSENT_TEXT_VERSION, text: CONSENT_TEXT }));
 
@@ -307,7 +309,7 @@ route.put("/applications/:id/requirement", async (c) => {
   if (app!.lenderId) return fail(c, 409, "LOCKED", "Requirement cannot be changed after lender selection");
   if (!app!.panHash) return fail(c, 400, "STEP_ORDER", "Complete basic details first");
   const parsed = z.object({
-    amountInr: z.coerce.number().min(MIN_AMOUNT_INR, "Minimum amount is ₹50,000").max(MAX_AMOUNT_INR, "Maximum amount is ₹15,00,000"),
+    amountInr: z.coerce.number().positive("Enter the loan amount you need"),
     purposeSlug: z.string().min(1, "Select a loan purpose"),
     purposeOther: z.string().optional(),
     tenureMonths: z.coerce.number().int().min(6).max(84),
@@ -321,6 +323,9 @@ route.put("/applications/:id/requirement", async (c) => {
   }).safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return fail(c, 400, "VALIDATION_ERROR", parsed.error.issues.map((i) => i.message));
   const d = parsed.data;
+  const b = await amountBounds(c.env);
+  if ((b.minAmountInr != null && d.amountInr < b.minAmountInr) || (b.maxAmountInr != null && d.amountInr > b.maxAmountInr))
+    return fail(c, 400, "VALIDATION_ERROR", `Our lenders currently offer loans${b.minAmountInr != null ? ` from ₹${b.minAmountInr.toLocaleString("en-IN")}` : ""}${b.maxAmountInr != null ? ` up to ₹${b.maxAmountInr.toLocaleString("en-IN")}` : ""}`);
   const purpose = (await db.select().from(loanPurposes).where(and(eq(loanPurposes.slug, d.purposeSlug), eq(loanPurposes.isActive, true))).limit(1))[0];
   if (!purpose) return fail(c, 400, "VALIDATION_ERROR", "Invalid loan purpose");
   const flags: string[] = JSON.parse(app!.reviewFlagsJson || "[]");
@@ -353,7 +358,9 @@ async function runMatching(env: any, appId: string) {
     score: bureau?.score ?? null, purposeId: app.purposeId,
   };
   for (const l of pool) {
-    const r = evaluateLender(parseConfig(l.ulConfigJson), input);
+    const cfg = parseConfig(l.ulConfigJson);
+    if (!inAmountRange(cfg, input.amountInr)) continue;
+    const r = evaluateLender(cfg, input);
     await db.insert(ulOffers).values({
       id: newId("ulo"), applicationId: appId, lenderId: l.id, eligibility: r.eligibility, reasonsJson: JSON.stringify(r.reasons),
       amountPaise: paise(r.amountInr), rateMinBps: r.rateMinPct != null ? Math.round(r.rateMinPct * 100) : null,

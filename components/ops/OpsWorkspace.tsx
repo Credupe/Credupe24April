@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { OpsLenders } from "@/components/ops/OpsLenders";
 import { useNavigate } from "react-router-dom";
-import { LayoutDashboard, FileText, ListTodo, Users2, BarChart3, Handshake, LogOut } from "lucide-react";
+import { LayoutDashboard, FileText, ListTodo, Users2, BarChart3, Handshake, Landmark, LogOut } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/hooks/useAuth";
 import { credupeApi } from "@/lib/credupe-api";
@@ -34,7 +35,7 @@ const OpsWorkspace = ({ variant }: { variant: "employee" | "operations" }) => {
     { k: "applications", label: variant === "employee" ? "My Applications" : "Applications", icon: FileText },
     { k: "leads", label: variant === "employee" ? "My Leads" : "Leads", icon: Users2 },
     { k: "tasks", label: "Follow-ups", icon: ListTodo },
-    ...(variant === "operations" ? [{ k: "partners", label: "Partners", icon: Handshake }] : []),
+    ...(variant === "operations" ? [{ k: "partners", label: "Partners", icon: Handshake }, { k: "lenders", label: "Lenders", icon: Landmark }] : []),
     { k: "reports", label: "Reports", icon: BarChart3 },
   ];
   return (
@@ -58,6 +59,7 @@ const OpsWorkspace = ({ variant }: { variant: "employee" | "operations" }) => {
             {tab === "leads" && <OpsLeads me={me} employees={employees} />}
             {tab === "tasks" && <OpsTasks me={me} />}
             {tab === "partners" && <UlPartners />}
+            {tab === "lenders" && <OpsLenders />}
             {tab === "reports" && <OpsReports me={me} />}
           </>
         )}

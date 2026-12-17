@@ -20,10 +20,6 @@ const UnsecuredHero = () => (
         <p className="mt-4 text-muted-foreground max-w-xl">
           Marriage, home renovation, education, travel, medical or any other personal need — apply once and compare lenders side by side.
         </p>
-        <div className="mt-6 inline-flex items-baseline gap-2 bg-card border border-border rounded-2xl px-5 py-3 shadow-sm" data-testid="ul-hero-loan-range">
-          <span className="text-xs text-muted-foreground uppercase tracking-wider">Loan range</span>
-          <span className="text-2xl md:text-3xl font-bold text-foreground">₹50,000 – ₹15,00,000</span>
-        </div>
         <ul className="mt-6 space-y-2">
           {points.map((p) => (
             <li key={p} className="flex items-center gap-2 text-sm text-foreground"><CheckCircle2 className="w-4 h-4 text-primary shrink-0" />{p}</li>

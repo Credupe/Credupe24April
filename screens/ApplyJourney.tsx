@@ -68,7 +68,7 @@ const ApplyJourney = () => {
       <Navbar />
       <div className="max-w-4xl mx-auto px-6 py-8 md:py-12 space-y-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Individual Unsecured Loan · ₹50,000 – ₹15,00,000</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Individual Unsecured Loan</p>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mt-1">Apply once. Compare lenders.</h1>
           {referrer && <p className="text-sm text-muted-foreground mt-1" data-testid="apply-referrer">Referred by <b>{referrer}</b></p>}
           {detail?.application && <p className="text-xs text-muted-foreground mt-1" data-testid="apply-application-no">Application ID: {detail.application.applicationNo}{detail.application.isTopup ? " · Top-up" : ""}</p>}

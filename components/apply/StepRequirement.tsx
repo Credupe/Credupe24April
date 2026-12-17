@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { credupeApi } from "@/lib/credupe-api";
 import { Field, inputCls, PrimaryButton, ErrorBox } from "./ApplyStepper";
 import { formatINR } from "@/components/ul/ul-utils";
@@ -12,6 +12,14 @@ const StepRequirement = ({ app, purposes, initialPurpose, onSaved, onBack }: { a
     existingEmiInr: app.existingEmiInr ?? 0, preferredEmiInr: app.preferredEmiInr ?? "", employmentCategory: app.employmentCategory ?? "SALARIED",
     monthlyIncomeInr: app.monthlyIncomeInr ?? "", pincode: app.pincode ?? "", city: app.city ?? "", state: app.state ?? "",
   });
+  const [range, setRange] = useState<{ min: number; max: number }>({ min: 10000, max: 5000000 });
+  useEffect(() => {
+    credupeApi.ul.amountRange().then((r) => {
+      const min = r.minAmountInr ?? 10000, max = r.maxAmountInr ?? 5000000;
+      setRange({ min, max });
+      setF((p) => ({ ...p, amountInr: Math.min(Math.max(Number(p.amountInr), min), max) }));
+    }).catch(() => {});
+  }, []);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
@@ -30,8 +38,8 @@ const StepRequirement = ({ app, purposes, initialPurpose, onSaved, onBack }: { a
         <p className="text-sm text-muted-foreground mt-1">Every purpose follows the same application — choose what describes your need.</p>
       </div>
       <Field label={`Loan amount: ${formatINR(Number(f.amountInr))}`}>
-        <input type="range" min={50000} max={1500000} step={10000} value={f.amountInr} onChange={set("amountInr")} className="w-full accent-[hsl(var(--primary))]" data-testid="req-amount-slider" />
-        <div className="flex justify-between text-xs text-muted-foreground"><span>₹50,000</span><span>₹15,00,000</span></div>
+        <input type="range" min={range.min} max={range.max} step={Math.max(1000, Math.round((range.max - range.min) / 200 / 1000) * 1000)} value={f.amountInr} onChange={set("amountInr")} className="w-full accent-[hsl(var(--primary))]" data-testid="req-amount-slider" />
+        <div className="flex justify-between text-xs text-muted-foreground"><span data-testid="req-amount-min">{formatINR(range.min)}</span><span data-testid="req-amount-max">{formatINR(range.max)}</span></div>
       </Field>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Loan purpose">

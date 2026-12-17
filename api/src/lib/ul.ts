@@ -18,8 +18,17 @@ export const OPEN_STATUSES: UlStatus[] = [
   "ELIGIBILITY_COMPLETED", "LENDER_SELECTED", "LEAD_SUBMITTED", "APPLICATION_IN_PROGRESS",
   "DOCUMENTS_PENDING", "UNDER_REVIEW", "APPROVED",
 ];
-export const MIN_AMOUNT_INR = 50000;
-export const MAX_AMOUNT_INR = 1500000;
+/** Platform-wide loan amount range derived from active lenders' configured min/max (set in Ops → Lenders). */
+export async function amountBounds(env: any) {
+  const rows = (await env.DB.prepare("SELECT ul_config_json FROM lenders WHERE active = 1 AND ul_enabled = 1").all()).results as any[];
+  const cfgs = rows.map((r) => parseConfig(r.ul_config_json));
+  const mins = cfgs.map((c) => c.minAmountInr).filter((v): v is number => typeof v === "number" && v > 0);
+  const maxs = cfgs.map((c) => c.maxAmountInr).filter((v): v is number => typeof v === "number" && v > 0);
+  return { minAmountInr: mins.length ? Math.min(...mins) : null, maxAmountInr: maxs.length ? Math.max(...maxs) : null };
+}
+
+export const inAmountRange = (cfg: { minAmountInr?: number; maxAmountInr?: number }, amount: number) =>
+  (cfg.minAmountInr == null || amount >= cfg.minAmountInr) && (cfg.maxAmountInr == null || amount <= cfg.maxAmountInr);
 export const CONSENT_TEXT_VERSION = "bureau-consent-v1";
 export const CONSENT_TEXT =
   "I authorise Credupe Techfin Private Limited, acting as a Lending Service Provider, to obtain my credit information " +
@@ -182,10 +191,11 @@ export type MatchResult = {
 export function evaluateLender(cfg: LenderUlConfig, i: MatchInput): MatchResult {
   const hard: string[] = [];
   const info: string[] = [];
-  const minAmt = cfg.minAmountInr ?? MIN_AMOUNT_INR;
-  const maxAmt = cfg.maxAmountInr ?? MAX_AMOUNT_INR;
+  const minAmt = cfg.minAmountInr ?? 0;
+  const maxAmt = cfg.maxAmountInr ?? Infinity;
   if (cfg.purposesExcluded?.includes(i.purposeId ?? "")) hard.push("Loan purpose not supported by this lender");
   if (i.amountInr < minAmt) hard.push(`Minimum loan amount is ₹${minAmt.toLocaleString("en-IN")}`);
+  if (i.amountInr > maxAmt) hard.push(`Maximum loan amount is ₹${maxAmt.toLocaleString("en-IN")}`);
   if (cfg.employmentTypes?.length && i.employmentCategory && !cfg.employmentTypes.includes(i.employmentCategory)) hard.push("Employment category not covered");
   if (cfg.minAge != null && i.age != null && i.age < cfg.minAge) hard.push(`Minimum age is ${cfg.minAge}`);
   if (cfg.maxAge != null && i.age != null && i.age > cfg.maxAge) hard.push(`Maximum age is ${cfg.maxAge}`);
@@ -206,7 +216,7 @@ export function evaluateLender(cfg: LenderUlConfig, i: MatchInput): MatchResult 
     else if (i.monthlyIncomeInr < cfg.minMonthlyIncomeInr) hard.push(`Minimum monthly income is ₹${cfg.minMonthlyIncomeInr.toLocaleString("en-IN")}`);
   }
   const tenure = Math.min(Math.max(i.tenureMonths, cfg.minTenureMonths ?? 6), cfg.maxTenureMonths ?? 60);
-  let amount = Math.min(i.amountInr, maxAmt);
+  let amount = i.amountInr;
   const rateMin = cfg.minRatePct ?? null;
   const rateMax = cfg.maxRatePct ?? rateMin;
   if (cfg.maxFoirPct != null && i.monthlyIncomeInr && rateMax != null) {

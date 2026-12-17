@@ -285,7 +285,7 @@ route.get("/leads", async (c) => {
 route.post("/refer", async (c) => {
   const { db, p } = await me(c);
   if (!p || p.partnerStatus !== "APPROVED") return fail(c, 403, "NOT_ACTIVE", "Your partner account must be approved to refer customers");
-  const parsed = z.object({ customerName: z.string().min(2), mobile: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid mobile"), email: z.string().email().optional().or(z.literal("")), amountInr: z.coerce.number().min(50000).max(1500000).optional(), purposeSlug: z.string().optional(), city: z.string().optional(), consent: z.literal(true, { errorMap: () => ({ message: "Customer consent to be contacted is required" }) }) }).safeParse(await c.req.json().catch(() => ({})));
+  const parsed = z.object({ customerName: z.string().min(2), mobile: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid mobile"), email: z.string().email().optional().or(z.literal("")), amountInr: z.coerce.number().positive().optional(), purposeSlug: z.string().optional(), city: z.string().optional(), consent: z.literal(true, { errorMap: () => ({ message: "Customer consent to be contacted is required" }) }) }).safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return fail(c, 400, "VALIDATION_ERROR", parsed.error.issues.map((i) => i.message));
   const d = parsed.data;
   const existingApp = (await db.select().from(ulApplications).where(eq(ulApplications.mobile, d.mobile)).limit(1))[0];

@@ -6,7 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 
 const BENEFITS = [
   { icon: Wallet, t: "Earn on every disbursal", d: "Transparent, versioned commission rate cards — earn on every loan disbursed through your referrals." },
-  { icon: Users2, t: "Multiple lenders, one link", d: "Offer your customers loans from several banks and NBFCs from ₹50,000 to ₹15,00,000." },
+  { icon: Users2, t: "Multiple lenders, one link", d: "Offer your customers loans from several banks and NBFCs through one link." },
   { icon: BarChart3, t: "Real-time tracking", d: "See every lead, application status, approval and disbursal live on your partner dashboard." },
   { icon: Link2, t: "Secure referral link & QR", d: "A tamper-proof link and QR code that credit every customer to you — even if they apply days later." },
   { icon: Headphones, t: "Dedicated support", d: "Our operations team follows up on your customers' applications and keeps you informed." },

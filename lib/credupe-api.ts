@@ -719,6 +719,7 @@ export const credupeApi = {
     saveLenderJourney(id: string, step: number, data: Record<string, unknown>) { return request<any>("PUT", `/ul/applications/${id}/lender-journey`, { step, data }); },
     completeLenderJourney(id: string) { return request<any>("POST", `/ul/applications/${id}/lender-journey/complete`, {}); },
     promo() { return request<any>("GET", "/ul/settings/promo", undefined, { auth: false }); },
+    amountRange() { return request<{ minAmountInr: number | null; maxAmountInr: number | null }>("GET", "/ul/amount-range", undefined, { auth: false }); },
     trackReferral(token: string, visitor: string) { return request<any>("GET", `/ul/referral/${encodeURIComponent(token)}?track=1&v=${encodeURIComponent(visitor)}`, undefined, { auth: false }); },
   },
 
@@ -737,6 +738,8 @@ export const credupeApi = {
     leads() { return request<any[]>("GET", "/ops/leads"); },
     assignLead(id: string, employeeId: string) { return request<any>("POST", `/ops/leads/${id}/assign`, { employeeId }); },
     reports(period: string) { return request<any>("GET", `/ops/reports?period=${period}`); },
+    lenders() { return request<any[]>("GET", "/ops/lenders"); },
+    setLenderLimits(id: string, minAmountInr: number, maxAmountInr: number) { return request<any>("PATCH", `/ops/lenders/${id}/amount-limits`, { minAmountInr, maxAmountInr }); },
   },
 
   ulAdmin: {

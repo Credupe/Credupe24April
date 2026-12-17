@@ -16,7 +16,7 @@ export const UlIntro = () => (
     </div>
     <div className="bg-card border border-border rounded-2xl p-6 space-y-3" data-testid="ul-at-a-glance">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-      {[["Loan amount", "₹50,000 – ₹15,00,000"], ["Tenure", "6 – 60 months"], ["Interest", "Fixed, from ~10.49% p.a.*"], ["Collateral", "Not required"], ["Credupe fee", "₹0 for customers"], ["Disbursal", "Directly by lender to your bank"]].map(([k, v]) => (
+      {[["Tenure", "6 – 60 months"], ["Interest", "Fixed, from ~10.49% p.a.*"], ["Collateral", "Not required"], ["Credupe fee", "₹0 for customers"], ["Disbursal", "Directly by lender to your bank"]].map(([k, v]) => (
         <div key={k} className="flex justify-between border-b border-border last:border-0 pb-2 text-sm"><span className="text-muted-foreground">{k}</span><span className="font-semibold text-foreground">{v}</span></div>
       ))}
       <p className="text-[11px] text-muted-foreground">*Indicative market range. Actual rates are decided by the lender based on your profile.</p>
@@ -54,7 +54,7 @@ export const UlTips = () => (
       ))}
     </div>
     <div className="mt-8 rounded-2xl bg-primary text-primary-foreground p-8 flex flex-col md:flex-row md:items-center justify-between gap-4" data-testid="ul-cta-banner">
-      <div><p className="text-2xl font-bold">Ready to compare lenders?</p><p className="opacity-90 text-sm mt-1">One application · ₹50,000 to ₹15,00,000 · no fee to you</p></div>
+      <div><p className="text-2xl font-bold">Ready to compare lenders?</p><p className="opacity-90 text-sm mt-1">One application · multiple lenders · no fee to you</p></div>
       <Link to="/apply" className="inline-flex justify-center px-7 py-3 rounded-full bg-background text-foreground font-semibold hover:opacity-90" data-testid="ul-cta-apply">Apply Now</Link>
     </div>
   </section>

@@ -15,7 +15,6 @@ export const UL_ELIGIBILITY = [
   { label: "Income (self-employed)", value: "Stable business income with ITR for 1–2 years" },
   { label: "Work experience", value: "Usually 1 year total, 6 months in current job" },
   { label: "Credit score", value: "650+ preferred; 700+ improves rates and approval" },
-  { label: "Loan amount", value: "₹50,000 to ₹15,00,000 on Credupe" },
   { label: "Residence", value: "Indian resident in a lender-serviced PIN code" },
 ];
 
@@ -52,7 +51,7 @@ export const UL_RATE_EXAMPLES = [
 
 export const UL_FAQS = [
   { q: "What is an individual unsecured loan?", a: "It is a loan given to an individual by a bank or NBFC without any collateral. Approval is based on your income, repayment capacity and credit history. Personal loans, marriage loans, travel loans, medical loans and debt consolidation loans are all individual unsecured loans." },
-  { q: "How much can I borrow through Credupe?", a: "You can apply for any amount from ₹50,000 to ₹15,00,000. The amount a lender actually offers depends on your income, existing EMIs and credit profile." },
+  { q: "How much can I borrow through Credupe?", a: "Each partner lender sets its own minimum and maximum loan amount, and we show you only the lenders that offer the amount you need. The amount a lender actually offers depends on your income, existing EMIs and credit profile." },
   { q: "Is Credupe a lender?", a: "No. Credupe is a Lending Service Provider (LSP). We help you compare and apply with RBI-regulated banks and NBFCs. Credit decisions, interest rates, sanction and disbursement are made solely by the lender, and loan amounts are credited directly to your bank account by the lender." },
   { q: "Does Credupe charge any fee?", a: "No. Credupe does not charge borrowers any fee and never collects money from customers. Be careful of anyone asking for upfront payments in Credupe's name." },
   { q: "Will checking eligibility affect my credit score?", a: "Credupe checks your credit report once, only with your explicit consent, and reuses it while it is valid so you don't face repeated enquiries. The final hard enquiry, if any, is done by the lender you choose." },

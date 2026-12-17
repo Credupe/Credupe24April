@@ -86,7 +86,7 @@ export const PPReferral = () => {
   if (!d) return null;
   const code = d.partner.partnerCode;
   const url = `${window.location.origin}${d.referralLink}`;
-  const msg = encodeURIComponent(`Apply for an Individual Unsecured Loan (₹50,000–₹15,00,000) on Credupe: ${url}`);
+  const msg = encodeURIComponent(`Apply for an Individual Unsecured Loan on Credupe: ${url}`);
   const copy = (t: string) => { navigator.clipboard.writeText(t); toast({ title: "Copied" }); };
   const approved = d.partner.partnerStatus === "APPROVED";
   return (
