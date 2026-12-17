@@ -14,7 +14,7 @@ import { computePlan } from "./lj-utils";
 const TITLES = ["", "Step 1: Choose Your Loan Plan", "Step 2: Instant Eligibility Pre-Check", "Step 3: Digital Identity Verification (KYC)", "Step 3: Digital Identity Verification (KYC)", "Step 4: Application Review & Final Decision", "Step 5: Review, Sign & Set Up AutoPay"];
 const KYC_REQ = ["firstName", "lastName", "fatherName", "dob", "gender", "marital", "email", "pan", "employment"];
 
-const LenderJourneyModal = ({ applicationId, onClose }: { applicationId: string; onClose: () => void }) => {
+const LenderJourneyModal = ({ applicationId, onClose, onComplete }: { applicationId: string; onClose: () => void; onComplete?: () => void }) => {
   const [ctx, setCtx] = useState<any>(null);
   const [err, setErr] = useState("");
   const [step, setStep] = useState(1);
@@ -70,7 +70,7 @@ const LenderJourneyModal = ({ applicationId, onClose }: { applicationId: string;
               {ctx?.lender.logoUrl ? <img src={ctx.lender.logoUrl} alt="" className="w-8 h-8 rounded-lg object-contain" /> : <ShieldCheck className="w-7 h-7 text-primary" />}
               {ctx ? `${ctx.lender.name} Personal Loan Application` : "Lender Journey"}
             </p>
-            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground" data-testid="lj-close"><X className="w-5 h-5" /></button>
+            <button onClick={done && onComplete ? onComplete : onClose} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground" data-testid="lj-close"><X className="w-5 h-5" /></button>
           </div>
           {ctx && <LJStepper step={step} done={!!done} />}
           <p className="font-semibold text-foreground" data-testid="lj-step-title">{done ? "All Done" : kfs ? "Step 4: Key Facts Statement" : TITLES[step]}</p>
@@ -91,7 +91,7 @@ const LenderJourneyModal = ({ applicationId, onClose }: { applicationId: string;
         {ctx && (
           <div className="px-6 sm:px-8 py-4 border-t border-dashed border-border flex items-center justify-between">
             {done ? <span /> : <button onClick={back} disabled={step === 1 && !kfs} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground disabled:opacity-40" data-testid="lj-back"><ArrowLeft className="w-4 h-4" />Back</button>}
-            {done ? <button onClick={onClose} className="h-12 px-10 rounded-full bg-primary text-primary-foreground font-semibold" data-testid="lj-done">Done</button>
+            {done ? <button onClick={onComplete ?? onClose} className="h-12 px-10 rounded-full bg-primary text-primary-foreground font-semibold" data-testid="lj-done">Done</button>
               : kfs ? <button onClick={() => setKfs(false)} className="h-12 px-10 rounded-full bg-primary text-primary-foreground font-semibold" data-testid="lj-kfs-done">Done</button>
               : <button onClick={next} disabled={!canNext() || busy} className="h-12 px-8 rounded-full bg-primary text-primary-foreground font-semibold flex items-center gap-2 disabled:opacity-40 hover:opacity-90 transition-opacity" data-testid="lj-continue">
                   {busy && <Loader2 className="w-4 h-4 animate-spin" />}{step === 6 ? "Confirm & Activate" : step === 3 ? "Continue to verification" : "Continue"}<ArrowRight className="w-4 h-4" /></button>}

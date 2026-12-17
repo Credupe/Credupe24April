@@ -502,6 +502,8 @@ route.get("/dashboard", async (c) => {
     if (a.status === "DOCUMENTS_PENDING") return [{ applicationId: a.id, applicationNo: a.applicationNo, type: "DOCUMENTS", label: `Upload documents requested by ${lname[a.lenderId!] ?? "your lender"}` }];
     return [];
   });
+  const jrows = apps.length ? ((await c.env.DB.prepare(`SELECT application_id, agreement_id, completed_at, data_json FROM ul_lender_journeys WHERE application_id IN (${apps.map(() => "?").join(",")})`).bind(...apps.map((a) => a.id)).all()).results as any[]) : [];
+  const journeys = Object.fromEntries(jrows.map((j) => [j.application_id, { agreementId: j.agreement_id, completedAt: j.completed_at, summary: JSON.parse(j.data_json || "{}").summary ?? null }]));
   const latestBureau = (await db.select().from(ulBureauReports).where(and(eq(ulBureauReports.userId, user.sub), eq(ulBureauReports.isSimulated, false))).orderBy(desc(ulBureauReports.createdAt)).limit(1))[0];
   return ok(c, {
     profile: {
@@ -513,7 +515,7 @@ route.get("/dashboard", async (c) => {
       address: [latest?.city ?? profile?.city, latest?.state ?? profile?.state, latest?.pincode ?? profile?.pincode].filter(Boolean).join(", ") || null,
       creditScore: latestBureau?.score ?? null, creditScoreSimulated: latestBureau?.isSimulated ?? null,
     },
-    applications: apps.map((a) => ({ ...serializeApp(a), lenderName: a.lenderId ? lname[a.lenderId] : null, purposeTitle: a.purposeId ? pname[a.purposeId] : null })),
+    applications: apps.map((a) => ({ ...serializeApp(a), lenderName: a.lenderId ? lname[a.lenderId] : null, purposeTitle: a.purposeId ? pname[a.purposeId] : null, lenderJourney: journeys[a.id] ?? null })),
     pendingActions: pending,
     activeLoans: apps.filter((a) => a.status === "DISBURSED").map((a) => ({ ...serializeApp(a), lenderName: lname[a.lenderId!] ?? null, purposeTitle: a.purposeId ? pname[a.purposeId] : null })),
     notifications: notes,

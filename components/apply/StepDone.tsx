@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import LenderJourneyModal from "@/components/apply/lender-journey/LenderJourneyModal";
 
 const StepDone = ({ detail }: { detail: any }) => {
   const h = detail.handoff;
   const lender = detail.lender?.name ?? "your lender";
   const [open, setOpen] = useState(!!detail.lender);
+  const navigate = useNavigate();
   return (
     <div className="text-center py-6 space-y-4" data-testid="step-done">
       <CheckCircle2 className="w-14 h-14 text-primary mx-auto" />
@@ -21,7 +22,7 @@ const StepDone = ({ detail }: { detail: any }) => {
           Continue your {lender} journey <ArrowRight className="w-4 h-4" />
         </button>
       )}
-      {open && <LenderJourneyModal applicationId={detail.application.id} onClose={() => setOpen(false)} />}
+      {open && <LenderJourneyModal applicationId={detail.application.id} onClose={() => setOpen(false)} onComplete={() => navigate(`/customer-dashboard?completed=${detail.application.id}`)} />}
       {h?.mode === "REDIRECT" && h.redirectUrl && (
         <a href={h.redirectUrl} target="_blank" rel="noreferrer" data-testid="done-continue-lender-btn"
           className="inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90">

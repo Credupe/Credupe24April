@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { User, FileText, CreditCard, Bell, ListTodo, CheckCircle2, ArrowRight } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { credupeApi } from "@/lib/credupe-api";
 import { useAuth } from "@/hooks/useAuth";
 import PromoBanner from "@/components/ul/PromoBanner";
 import LoanPurposePromos from "@/components/ul/LoanPurposePromos";
+import RecentApplicationStatus, { CompletedBanner } from "@/components/ul/RecentApplicationStatus";
 import { formatINR, statusTone, TIMELINE, timelineIndex, humanize } from "@/components/ul/ul-utils";
 
 type Tab = "applications" | "pending" | "loans" | "notifications" | "profile";
@@ -53,6 +54,8 @@ const CustomerDashboard = () => {
   const [error, setError] = useState<string | null>(null);
   const { user, isReady } = useAuth();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const completedApp = data?.applications?.find((a: any) => a.id === params.get("completed") && a.status === "APPROVED");
 
   const load = () => credupeApi.ul.dashboard().then(setData).catch((e) => setError(e.message));
   useEffect(() => {
@@ -93,6 +96,8 @@ const CustomerDashboard = () => {
         </div>
         {error && <p className="text-sm text-destructive mt-4">{error}</p>}
         {data && data.applications.length === 0 && <PromoBanner />}
+        {completedApp && <CompletedBanner a={completedApp} onClose={() => setParams({})} />}
+        {data && <RecentApplicationStatus apps={data.applications} />}
 
         <div className="flex gap-1 mt-6 bg-muted rounded-xl p-1 w-fit max-w-full overflow-x-auto">
           {tabs.map((t) => (

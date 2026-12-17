@@ -65,3 +65,7 @@
 ## Dec 17 2026 — CreduPe Changes.pdf
 - Step 6 Lender Journey pop-up (components/apply/lender-journey/*): Plan → Eligibility → Digital KYC details → E-KYC (Aadhaar OTP, location, live selfie / Video KYC) → Review + KFS → Sign & AutoPay → closure; prefilled from application; branded with lender name; progress saved server-side (migration 0013_lender_journey.sql, /api/v1/ul/applications/:id/lender-journey GET/PUT, /complete POST). Aadhaar/e-sign/AutoPay are TEST MODE (OTP 123456), no score shown unless a real bureau report exists
 - Credit score page: added 0 (NH) and -1 (NA) score rows; sub-menu tabs now scroll to sections (added SBI CIBIL Score and CIBIL Dispute sections as targets)
+
+## Dec 17 2026 — Post lender-journey completion
+- Completing the lender journey now sets the application to APPROVED (test mode), stores EMI summary; Done/close → /customer-dashboard?completed=<id>
+- Customer dashboard: "Congratulations! Your loan is approved" banner + "Your recent applications" cards (Approved/Disbursed = success, Rejected = not approved, Withdrawn = cancelled, else in progress) above tabs; promos/explore loans remain below
