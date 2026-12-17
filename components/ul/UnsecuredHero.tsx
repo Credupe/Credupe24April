@@ -12,9 +12,11 @@ const UnsecuredHero = () => (
         <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary bg-primary/10 px-3 py-1.5 rounded-full">
           <ShieldCheck className="w-3.5 h-3.5" /> Individual Unsecured Loans
         </span>
-        <h1 className="mt-5 text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-[1.05]">
-          One Loan. <span className="text-primary">Every Purpose.</span>
+        <h1 className="mt-5 text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-[1.05]" data-testid="ul-hero-title">
+          India's Trusted Platform for{" "}
+          <span className="bg-gradient-to-r from-[#5b2fd1] to-[#9b6ad6] bg-clip-text text-transparent">Consumer Loans</span>
         </h1>
+        <p className="mt-4 text-xl md:text-2xl font-bold text-black dark:text-white" data-testid="ul-hero-subtitle">One Loan. Every Purpose.</p>
         <p className="mt-4 text-muted-foreground max-w-xl">
           Marriage, home renovation, education, travel, medical or any other personal need — apply once and compare lenders side by side.
         </p>
