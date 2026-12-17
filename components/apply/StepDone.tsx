@@ -1,9 +1,12 @@
-import { CheckCircle2, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import LenderJourneyModal from "@/components/apply/lender-journey/LenderJourneyModal";
 
 const StepDone = ({ detail }: { detail: any }) => {
   const h = detail.handoff;
   const lender = detail.lender?.name ?? "your lender";
+  const [open, setOpen] = useState(!!detail.lender);
   return (
     <div className="text-center py-6 space-y-4" data-testid="step-done">
       <CheckCircle2 className="w-14 h-14 text-primary mx-auto" />
@@ -12,6 +15,13 @@ const StepDone = ({ detail }: { detail: any }) => {
         Application ID <b data-testid="done-application-no">{detail.application.applicationNo}</b>
         {h?.lenderReference && <> · Lender reference <b data-testid="done-lender-ref">{h.lenderReference}</b></>}
       </p>
+      {detail.lender && (
+        <button onClick={() => setOpen(true)} data-testid="done-start-lender-journey"
+          className="inline-flex items-center gap-2 h-12 px-7 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity">
+          Continue your {lender} journey <ArrowRight className="w-4 h-4" />
+        </button>
+      )}
+      {open && <LenderJourneyModal applicationId={detail.application.id} onClose={() => setOpen(false)} />}
       {h?.mode === "REDIRECT" && h.redirectUrl && (
         <a href={h.redirectUrl} target="_blank" rel="noreferrer" data-testid="done-continue-lender-btn"
           className="inline-flex items-center gap-2 h-11 px-6 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90">
