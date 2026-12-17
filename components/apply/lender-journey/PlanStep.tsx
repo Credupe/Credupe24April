@@ -1,7 +1,7 @@
 import { computePlan, fmt, type Plan } from "./lj-utils";
 
 const PlanStep = ({ plan, feeText, tenure, setTenure }: { plan: Plan; feeText?: string | null; tenure: number; setTenure: (n: number) => void }) => {
-  const opts = [12, 24, 36, 48, 60].filter((n) => n >= (plan.minTenureMonths ?? 12) && n <= (plan.maxTenureMonths ?? 60));
+  const opts = Array.from({ length: 10 }, (_, i) => (i + 1) * 12).filter((n) => n === tenure || (n >= (plan.minTenureMonths ?? 12) && n <= (plan.maxTenureMonths ?? 120)));
   const p = computePlan(plan, tenure, feeText);
   return (
     <div className="space-y-6" data-testid="lj-plan-step">

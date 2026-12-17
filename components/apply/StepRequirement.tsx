@@ -3,12 +3,12 @@ import { credupeApi } from "@/lib/credupe-api";
 import { Field, inputCls, PrimaryButton, ErrorBox } from "./ApplyStepper";
 import { formatINR } from "@/components/ul/ul-utils";
 
-const TENURES = [12, 18, 24, 36, 48, 60];
+const TENURES = Array.from({ length: 10 }, (_, i) => (i + 1) * 12);
 
 const StepRequirement = ({ app, purposes, initialPurpose, onSaved, onBack }: { app: any; purposes: any[]; initialPurpose?: string; onSaved: (a: any) => void; onBack: () => void }) => {
   const currentSlug = purposes.find((p) => p.id === app.purposeId)?.slug ?? initialPurpose ?? "";
   const [f, setF] = useState({
-    amountInr: app.amountInr ?? 300000, purposeSlug: currentSlug, purposeOther: app.purposeOther ?? "", tenureMonths: app.tenureMonths ?? 36,
+    amountInr: app.amountInr ?? 300000, purposeSlug: currentSlug, purposeOther: app.purposeOther ?? "", tenureMonths: app.tenureMonths && app.tenureMonths % 12 === 0 && app.tenureMonths <= 120 ? app.tenureMonths : 36,
     existingEmiInr: app.existingEmiInr ?? 0, preferredEmiInr: app.preferredEmiInr ?? "", employmentCategory: app.employmentCategory ?? "SALARIED",
     monthlyIncomeInr: app.monthlyIncomeInr ?? "", pincode: app.pincode ?? "", city: app.city ?? "", state: app.state ?? "",
   });
@@ -49,9 +49,9 @@ const StepRequirement = ({ app, purposes, initialPurpose, onSaved, onBack }: { a
           </select>
         </Field>
         {f.purposeSlug === "other" && <Field label="Describe your need"><input className={inputCls} value={f.purposeOther} onChange={set("purposeOther")} data-testid="req-purpose-other-input" /></Field>}
-        <Field label="Tenure">
+        <Field label="Tenure (in months)">
           <select className={inputCls} value={f.tenureMonths} onChange={set("tenureMonths")} data-testid="req-tenure-select">
-            {TENURES.map((t) => <option key={t} value={t}>{t} months</option>)}
+            {TENURES.map((t) => <option key={t} value={t}>{t} months ({t / 12} {t === 12 ? "year" : "years"})</option>)}
           </select>
         </Field>
         <Field label="Employment category">

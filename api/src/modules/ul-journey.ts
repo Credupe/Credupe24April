@@ -312,7 +312,7 @@ route.put("/applications/:id/requirement", async (c) => {
     amountInr: z.coerce.number().positive("Enter the loan amount you need"),
     purposeSlug: z.string().min(1, "Select a loan purpose"),
     purposeOther: z.string().optional(),
-    tenureMonths: z.coerce.number().int().min(6).max(84),
+    tenureMonths: z.coerce.number().int().min(12, "Minimum tenure is 1 year").max(120, "Maximum tenure is 10 years"),
     existingEmiInr: z.coerce.number().min(0).default(0),
     preferredEmiInr: z.coerce.number().min(0).optional().nullable(),
     employmentCategory: z.enum(["SALARIED", "SELF_EMPLOYED"]),

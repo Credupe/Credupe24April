@@ -74,3 +74,6 @@
 - Removed hard-coded ₹50,000–₹15,00,000 mentions (hero, at-a-glance, CTA banner, apply header, become-partner, share message, eligibility row, FAQ)
 - Ops dashboard → Lenders tab (Operations/Super Admin only): edit each lender's min/max loan amount (PATCH /api/v1/ops/lenders/:id/amount-limits, audited)
 - Matching: lenders whose min/max doesn't cover the requested amount are not shown; requirement validation + apply slider use the combined range of active lenders (GET /api/v1/ul/amount-range)
+
+## Dec 17 2026 — Tenure 1–10 years
+- Loan requirement "Tenure (in months)" dropdown: 12–120 months (1–10 years); API validates 12–120; lender-journey plan step offers the same yearly options within the lender's tenure limits
