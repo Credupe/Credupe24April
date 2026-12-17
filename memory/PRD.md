@@ -57,3 +57,7 @@
 - P1: Referral attribution when customer returns days later on a different device (server-side visitor resolution); legacy unsigned ref links (?ref=CRP000001)
 - P1: Atomic DB guard against duplicate pending applications from concurrent tabs
 - P2: Ops drawer authenticated document download, pagination, error states, history entries for assignment/doc verify, partner analytics period grouping by disbursement date
+
+## Dec 17 2026
+- Customer dashboard: added LoanPurposePromos (Recommended carousel, Explore personal loans icon grid, Personalised offers) below applications; CTAs go to /apply?purpose=<slug>, blocked with exact pending-application message when one is open
+- Calculator Quick Navigation reduced to Personal Loan EMI + Personal Loan Eligibility calculators

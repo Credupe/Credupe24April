@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { credupeApi } from "@/lib/credupe-api";
 import { useAuth } from "@/hooks/useAuth";
 import PromoBanner from "@/components/ul/PromoBanner";
+import LoanPurposePromos from "@/components/ul/LoanPurposePromos";
 import { formatINR, statusTone, TIMELINE, timelineIndex, humanize } from "@/components/ul/ul-utils";
 
 type Tab = "applications" | "pending" | "loans" | "notifications" | "profile";
@@ -160,6 +161,7 @@ const CustomerDashboard = () => {
             ))}
           </div>
         )}
+        {data && <LoanPurposePromos blocked={!!data.hasOpenApplication} />}
       </div>
       <Footer />
     </div>
