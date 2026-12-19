@@ -1,4 +1,5 @@
 import { useState, useEffect, memo } from "react";
+import DemoCredentials, { ADMIN_PARTNER_ACCOUNTS, CUSTOMER_ACCOUNT } from "@/components/DemoCredentials";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
@@ -427,6 +428,13 @@ const Login = () => {
                   : "Login"}
               </button>
             </form>
+
+            {!isSignUp && (
+              <DemoCredentials
+                accounts={[...ADMIN_PARTNER_ACCOUNTS, CUSTOMER_ACCOUNT]}
+                onPick={(a) => { setEmail(a.login); setPassword(a.password ?? ""); }}
+              />
+            )}
 
             <p className="text-center text-sm text-muted-foreground">
               {isSignUp ? "Already have an account? " : "Don't have an account? "}
