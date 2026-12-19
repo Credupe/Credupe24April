@@ -7,19 +7,12 @@ const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
 const footerLinks = {
   "Products": [
-    { label: "Education Loan", href: "/education-loan" },
-    { label: "Personal Loan", href: "/personal-loan" },
-    { label: "Home Loan", href: "/home-loan" },
-    { label: "Loan Against Property", href: "/loan-against-property" },
-    { label: "Business Loan", href: "/business-loan" },
-    { label: "Credit Cards", href: "/credit-cards" },
-    { label: "Gold Loan", href: "/gold-loan" },
+    { label: "Individual Unsecured Loans", href: "/unsecured-loans" },
+    { label: "Apply Now", href: "/apply" },
   ],
   "Quick Links": [
     { label: "Credit Score", href: "/credit-score" },
     { label: "EMI Calculators", href: "/calculators" },
-    { label: "Car Loan", href: "/car-loan" },
-    { label: "Two Wheeler Loan", href: "/two-wheeler-loan" },
   ],
   "Company": [
     { label: "About Us", href: "/about-us" },

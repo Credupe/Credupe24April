@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import CreditFetch from "@/components/ul/CreditFetch";
 import { motion } from "framer-motion";
 import { CheckCircle2, ArrowRight, Shield, TrendingUp, FileText, AlertTriangle, ThumbsUp, BarChart3, Clock, Users, Star, ChevronRight, Eye, Languages, Smartphone, Sparkles, Target, Loader2, XCircle } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -27,7 +29,11 @@ const scoreRanges = [
   { range: "650–699", label: "Fair", color: "bg-yellow-400", desc: "Higher rates, some restrictions" },
   { range: "550–649", label: "Poor", color: "bg-orange-400", desc: "Limited options, high interest" },
   { range: "300–549", label: "Very Poor", color: "bg-red-500", desc: "Loan rejection likely" },
+  { range: "0", label: "No Score (NH)", color: "bg-slate-400", desc: "Credit history is less than 6 months old, or there is not enough recent activity on your accounts for the bureau to calculate a score. It is not a bad score — some lenders still consider you based on income and other checks." },
+  { range: "-1", label: "No History (NA)", color: "bg-slate-300", desc: "You have no credit history at all — no loans or credit cards in your name have ever been reported to the bureau. Starting with a small credit card or loan and repaying on time helps build a score." },
 ];
+
+const SUB_MENU_TARGETS = ["check-score", "check-score", "sbi-cibil-score", "improve-credit-score", "score-ranges", "cibil-dispute"];
 
 const improvementTips = [
   { icon: Clock, title: "Pay Bills on Time", desc: "Timely payment of EMIs and credit card bills is the single most impactful factor. Set up auto-pay to never miss a deadline." },
@@ -78,7 +84,9 @@ const CreditScore = () => {
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [checking, setChecking] = useState(false);
-  const [resultScore, setResultScore] = useState<number | null>(null);
+  const [checkReq, setCheckReq] = useState<any>(null);
+  const [pan, setPan] = useState("");
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleCheckScore = async (e: React.FormEvent) => {
@@ -91,15 +99,12 @@ const CreditScore = () => {
       setError("Please enter a valid 10-digit mobile number starting with 6-9.");
       return;
     }
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) { setError("Please enter a valid PAN."); return; }
+    if (!consent) { setError("Please give consent to fetch your credit report."); return; }
     setChecking(true);
     setError(null);
     try {
-      const res = await credupeApi.creditScore.check({
-        fullName,
-        mobile,
-        email: email || undefined,
-      });
-      setResultScore(res.score);
+      setCheckReq({ fullName, mobile, email: email || undefined, pan, consent: true });
       // Clear inputs on success
       setFullName("");
       setMobile("");
@@ -186,7 +191,7 @@ const CreditScore = () => {
       </section>
 
       {/* Get Your Free Score Form */}
-      <section className="py-10">
+      <section className="py-10 scroll-mt-28" id="check-score">
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="max-w-xl mx-auto bg-card rounded-2xl shadow-lg border border-border p-8">
           <h3 className="text-xl font-bold text-foreground mb-6 font-semibold">Get Your Free Score</h3>
           {error && (
@@ -219,6 +224,9 @@ const CreditScore = () => {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-border bg-secondary/30 text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
             />
+            <input placeholder="PAN (e.g. ABCDE1234F)" maxLength={10} value={pan} onChange={(e) => setPan(e.target.value.toUpperCase())} data-testid="score-pan-input"
+              className="w-full px-4 py-3 rounded-lg border border-border bg-secondary/30 text-foreground placeholder:text-muted-foreground text-sm uppercase focus:outline-none focus:ring-2 focus:ring-primary/30" />
+            <label className="flex items-start gap-2 text-xs text-muted-foreground text-left"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" data-testid="score-consent-checkbox" />I authorise Credupe to fetch my credit report from the credit bureau for this check.</label>
             <p className="text-xs text-muted-foreground">
               By proceeding, you agree to our{" "}
               <a href="#" className="text-primary hover:underline">Terms</a> &{" "}
@@ -257,7 +265,8 @@ const CreditScore = () => {
           {tabItems.map((tab, i) => (
             <button
               key={tab}
-              onClick={() => setActiveTab(i)}
+              onClick={() => { setActiveTab(i); document.getElementById(SUB_MENU_TARGETS[i])?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+              data-testid={`credit-submenu-${i}`}
               className={`px-4 py-2.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${activeTab === i ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground hover:bg-accent/50"}`}
             >
               {tab}
@@ -314,17 +323,23 @@ const CreditScore = () => {
       </section>
 
       {/* Credit Score Ranges */}
-      <section className="py-10">
+      <section className="py-10 scroll-mt-28" id="score-ranges" data-testid="score-ranges-section">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">Credit Score Ranges & What They Mean</h2>
+          <div className="grid md:grid-cols-4 gap-3 mb-6" data-testid="score-calculation">
+            {[["Payment history", "35%", "Paying EMIs and card bills on time"], ["Credit utilisation", "30%", "How much of your card limits you use"], ["Credit age & mix", "25%", "Length of history and secured/unsecured mix"], ["New credit enquiries", "10%", "Recent applications for loans or cards"]].map(([t, w, d]) => (
+              <div key={t} className="bg-card border border-border rounded-xl p-4"><p className="text-2xl font-bold text-primary">{w}</p><p className="font-semibold text-sm text-foreground">{t}</p><p className="text-xs text-muted-foreground mt-1">{d}</p></div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground mb-4">How scores are calculated: bureaus such as TransUnion CIBIL weigh these factors (approximate weights) to produce a score between 300 and 900. A higher score signals lower credit risk and gets you better rates.</p>
           <div className="grid gap-3">
             {scoreRanges.map((s) => (
-              <div key={s.range} className="flex items-center gap-4 bg-card border border-border rounded-xl px-6 py-4">
+              <div key={s.range} className="flex items-center gap-4 bg-card border border-border rounded-xl px-6 py-4" data-testid={`score-range-${s.range}`}>
                 <div className={`w-3 h-3 rounded-full ${s.color} shrink-0`} />
                 <div className="w-24 shrink-0">
                   <span className="font-bold text-foreground text-sm">{s.range}</span>
                 </div>
-                <div className="w-24 shrink-0">
+                <div className="w-32 shrink-0">
                   <span className="text-sm font-semibold text-foreground">{s.label}</span>
                 </div>
                 <p className="text-xs text-muted-foreground">{s.desc}</p>
@@ -357,7 +372,7 @@ const CreditScore = () => {
       </section>
 
       {/* How to Improve */}
-      <section className="py-10">
+      <section className="py-10 scroll-mt-28" id="improve-credit-score">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">How to Improve Your Credit Score</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -414,6 +429,28 @@ const CreditScore = () => {
         </motion.div>
       </section>
 
+      {/* SBI CIBIL Score */}
+      <section className="py-10 scroll-mt-28" id="sbi-cibil-score" data-testid="sbi-cibil-section">
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">SBI CIBIL Score</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed max-w-4xl">There is no separate "SBI score" — State Bank of India, like other lenders, checks your CIBIL score from TransUnion CIBIL when you apply for a personal loan. A score of 750 or above generally improves your chances of approval and a better interest rate, while scores between 650 and 749 may still be considered with stricter checks on income and existing EMIs. Exact eligibility criteria are set by the bank and can change.</p>
+        <div className="grid md:grid-cols-3 gap-3 mt-5">
+          {[["750+", "Higher chance of approval and preferential rates"], ["650–749", "May be considered with additional income checks"], ["Below 650", "Approval is less likely — improve your score first"]].map(([r, d]) => (
+            <div key={r} className="bg-card border border-border rounded-xl p-4"><p className="text-lg font-bold text-primary">{r}</p><p className="text-xs text-muted-foreground mt-1">{d}</p></div>
+          ))}
+        </div>
+      </section>
+
+      {/* CIBIL Dispute */}
+      <section className="py-10 scroll-mt-28" id="cibil-dispute" data-testid="cibil-dispute-section">
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">How to Raise & Resolve a CIBIL Dispute</h2>
+        <p className="text-sm text-muted-foreground mb-5 max-w-4xl">If your credit report shows an incorrect account, wrong balance, a loan you never took or a payment wrongly marked late, you can raise a dispute with the bureau free of cost.</p>
+        <ol className="grid md:grid-cols-2 gap-3">
+          {["Download your latest credit report and note the Control Number printed on it.", "Visit the bureau's official dispute page (for CIBIL: the Dispute Resolution section on cibil.com) and log in.", "Select the incorrect entry, choose the dispute type and explain the correction needed.", "The bureau checks with the lender concerned — disputes are usually resolved within 30 days.", "Track the status online; once corrected, your updated report and score reflect the change.", "If the issue isn't resolved, contact the lender directly or escalate to the RBI Ombudsman."].map((t, i) => (
+            <li key={i} className="flex gap-3 bg-card border border-border rounded-xl p-4 text-sm text-foreground"><span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">{i + 1}</span>{t}</li>
+          ))}
+        </ol>
+      </section>
+
       {/* FAQs */}
       <section className="py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
@@ -466,87 +503,13 @@ const CreditScore = () => {
 
       <Footer />
 
-      {/* Credit Score Report Modal */}
-      {resultScore !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+      {checkReq && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm" data-testid="credit-check-modal">
           <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl relative text-center">
-            <button
-              onClick={() => setResultScore(null)}
-              className="absolute top-4 right-4 p-1.5 hover:bg-muted rounded-lg text-muted-foreground transition-colors cursor-pointer"
-            >
-              <XCircle className="w-5 h-5" />
-            </button>
-            <div className="mb-4">
-              <Sparkles className="w-8 h-8 text-primary mx-auto mb-2 animate-bounce" />
-              <h2 className="text-xl font-bold text-foreground">Your Credit Report</h2>
-              <p className="text-xs text-muted-foreground">Generated from multi-bureau D1 database request</p>
-            </div>
-
-            {/* Circular Gauge */}
-            <div className="relative w-44 h-44 mx-auto my-6 flex items-center justify-center">
-              <svg className="w-full h-full transform -rotate-90">
-                <circle
-                  cx="88"
-                  cy="88"
-                  r="74"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  className="text-border"
-                  fill="transparent"
-                />
-                <circle
-                  cx="88"
-                  cy="88"
-                  r="74"
-                  stroke="currentColor"
-                  strokeWidth="8"
-                  className={
-                    resultScore >= 750 ? "text-green-500" :
-                    resultScore >= 700 ? "text-emerald-400" :
-                    resultScore >= 650 ? "text-yellow-500" :
-                    "text-red-500"
-                  }
-                  strokeDasharray={`${2 * Math.PI * 74}`}
-                  strokeDashoffset={`${2 * Math.PI * 74 * (1 - (resultScore - 300) / 600)}`}
-                  strokeLinecap="round"
-                  fill="transparent"
-                />
-              </svg>
-              <div className="absolute text-center">
-                <p className="text-4xl font-extrabold text-foreground tabular-nums">{resultScore}</p>
-                <p className={`text-xs font-bold uppercase mt-0.5 ${
-                  resultScore >= 750 ? "text-green-500" :
-                  resultScore >= 700 ? "text-emerald-400" :
-                  resultScore >= 650 ? "text-yellow-500" :
-                  "text-red-500"
-                }`}>
-                  {resultScore >= 750 ? "Excellent" :
-                   resultScore >= 700 ? "Good" :
-                   resultScore >= 650 ? "Fair" :
-                   "Poor"}
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-secondary/40 rounded-xl p-4 mb-5 text-left text-xs md:text-sm">
-              <p className="font-semibold text-foreground mb-1">Bureau Summary:</p>
-              <p className="text-muted-foreground leading-relaxed">
-                {resultScore >= 750
-                  ? "Excellent Credit Score! Lenders will offer you premium credit cards and the absolute lowest interest rates on retail loans."
-                  : resultScore >= 700
-                  ? "Good Credit Score. You qualify for competitive loan interest rates with simple verification loops."
-                  : resultScore >= 650
-                  ? "Fair Credit Score. You qualify for retail loans, but may face minor interest rate premiums or extra underwriting documentation."
-                  : "Poor Credit Score. Loan approvals are limited and you will face high interest charges. Focus on on-time EMI repayments to rebuild history."}
-              </p>
-            </div>
-
-            <button
-              onClick={() => setResultScore(null)}
-              className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-95 cursor-pointer"
-            >
-              Close Report
-            </button>
+            <button onClick={() => setCheckReq(null)} className="absolute top-4 right-4 p-1.5 hover:bg-muted rounded-lg text-muted-foreground" data-testid="credit-check-close"><XCircle className="w-5 h-5" /></button>
+            <h2 className="text-xl font-bold text-foreground">Your Credit Score</h2>
+            <CreditFetch fetcher={async () => (await credupeApi.creditScore.check(checkReq)).score} />
+            <Link to="/apply" className="inline-flex mt-2 text-sm font-semibold text-primary" data-testid="credit-check-apply">Check loan offers with this score →</Link>
           </div>
         </div>
       )}

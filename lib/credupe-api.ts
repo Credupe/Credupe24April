@@ -152,7 +152,8 @@ export interface Paged<T> {
   page: number;
   pageSize: number;
 }
-// BYPASS SWITCH: Set to true to use the local frontend mock for portfolio features.
+
+// BYPASS SWITCH: Set to true to use the local frontend mock for portfolio features.
 // Set to false to use the real NestJS/Hono backend endpoints.
 const USE_PORTFOLIO_MOCK = true;
 
@@ -297,8 +298,8 @@ export const credupeApi = {
   },
 
   creditScore: {
-    check(input: { fullName: string; mobile: string; email?: string }) {
-      return request<{ score: number; status: string; id: string }>(
+    check(input: { fullName: string; mobile: string; email?: string; pan?: string; consent?: boolean }) {
+      return request<{ score: number; category?: string; status: string; id: string }>(
         "POST",
         "/credit-score",
         input
