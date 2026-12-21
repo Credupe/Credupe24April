@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import LoanCalculators from "@/components/ul/LoanCalculators";
 import { motion } from "framer-motion";
 import {
   Calculator, TrendingUp, Home, Car, Briefcase, Coins, Bike,
@@ -11,23 +12,12 @@ import Footer from "@/components/Footer";
 import CalculatorSidebar from "@/components/CalculatorSidebar";
 
 const emiCalculators = [
-  { name: "Personal Loan EMI Calculator", icon: CreditCard, href: "/calculator/personal-loan-emi-calculator" },
-  { name: "Home Loan EMI Calculator", icon: Home, href: "/calculator/home-loan-emi-calculator" },
-  { name: "Business Loan EMI Calculator", icon: Briefcase, href: "/calculator/business-loan-emi-calculator" },
-  { name: "Gold Loan EMI Calculator", icon: Coins, href: "/calculator/gold-loan-emi-calculator" },
-  { name: "Two Wheeler Loan EMI Calculator", icon: Bike, href: "/calculator/two-wheeler-loan-emi-calculator" },
-  { name: "Loan Against Property EMI Calculator", icon: Building2, href: "/calculator/loan-against-property-emi-calculator" },
-  { name: "Car Loan EMI Calculator", icon: Car, href: "/calculator/car-loan-emi-calculator" },
-  { name: "Term Loan EMI Calculator", icon: FileText, href: "/calculator/term-loan-emi-calculator" },
-  { name: "Tractor Loan EMI Calculator", icon: Tractor, href: "/calculator/tractor-loan-emi-calculator" },
-  { name: "Mudra Loan EMI Calculator", icon: Landmark, href: "/calculator/mudra-loan-emi-calculator" },
+  { name: "Unsecured Loan EMI Calculator", icon: CreditCard, href: "/calculator/personal-loan-emi-calculator" },
 ];
 
 const eligibilityCalculators = [
-  { name: "Personal Loan Eligibility Calculator", icon: CreditCard, href: "/calculator/personal-loan-eligibility-calculator" },
-  { name: "Home Loan Eligibility Calculator", icon: Home, href: "/calculator/home-loan-eligibility-calculator" },
-  { name: "Home Loan Prepayment Calculator", icon: Home, href: "/calculator/home-loan-prepayment-calculator" },
-  { name: "Personal Loan Prepayment Calculator", icon: CreditCard, href: "/calculator/personal-loan-prepayment-calculator" },
+  { name: "Unsecured Loan Eligibility Calculator", icon: CreditCard, href: "/calculator/personal-loan-eligibility-calculator" },
+  { name: "Unsecured Loan Prepayment Calculator", icon: CreditCard, href: "/calculator/personal-loan-prepayment-calculator" },
 ];
 
 type CalcType = "emi" | "eligibility" | "prepayment";
@@ -179,6 +169,8 @@ const Calculators = () => {
           </div>
         </motion.div>
       </section>
+
+      <LoanCalculators />
 
       {/* Calculator Type Tabs — Attractive Cards */}
       <section className="pb-6">

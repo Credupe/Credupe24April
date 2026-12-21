@@ -1,23 +1,20 @@
 import { useState, useEffect } from "react";
-import { Menu, X, Search, ChevronDown, CreditCard, Briefcase, BarChart3, Building2, Store, Mail, LogOut, User, Sparkles, LayoutDashboard } from "lucide-react";
+import { Menu, X, Search, ChevronDown, CreditCard, Briefcase, BarChart3, Building2, Store, Mail, LogOut, User, Sparkles, LayoutDashboard, Handshake } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import SearchDialog from "@/components/SearchDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useUIConfigStore } from "@/stores/uiConfigStore";
 import { useTheme } from "@/components/ThemeProvider";
+import { adminDashboardPath } from "@/components/ul/ul-utils";
 
 const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
 const navItems = [
-  { label: "Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Education Loan", href: "/education-loan" }, { label: "Personal Loan", href: "/personal-loan" }, { label: "Home Loan", href: "/home-loan" }, { label: "Loan Against Property", href: "/loan-against-property" }, { label: "Car Loan", href: "/car-loan" }, { label: "Used Car Loan", href: "/used-car-loan" }, { label: "Two Wheeler Loan", href: "/two-wheeler-loan" }, { label: "Gold Loan", href: "/gold-loan" }] },
-  { label: "Business Loans", hasDropdown: true, icon: Store, dropdownItems: [{ label: "Business Loan", href: "/business-loan" }, { label: "Micro Loan", href: "/micro-loan" }] },
-  { label: "Credit Cards", hasDropdown: true, icon: CreditCard, dropdownItems: [{ label: "Credit Cards", href: "/credit-cards" }] },
+  { label: "Unsecured Loans", hasDropdown: true, icon: Briefcase, dropdownItems: [{ label: "Individual Unsecured Loans", href: "/unsecured-loans" }, { label: "Apply Now", href: "/apply" }] },
   { label: "Credit Score", hasDropdown: false, icon: BarChart3, href: "/credit-score" },
   { label: "Calculators", hasDropdown: false, icon: Building2, href: "/calculators" },
-  { label: "My Portfolio", hasDropdown: false, icon: LayoutDashboard, href: "/portfolio", highlight: true },
-  { label: "Partner Login", hasDropdown: false, icon: Briefcase, href: "/partner-gateway" },
-  { label: "Employee Login", hasDropdown: false, icon: User, href: "/employee-login" },
+  { label: "Become Our Partner", hasDropdown: false, icon: Handshake, href: "/become-partner", highlight: true },
 ];
 
 const Navbar = () => {
@@ -40,7 +37,7 @@ const Navbar = () => {
 
   const getDashboardHref = () => {
     const role = user?.user_metadata?.role;
-    if (role === "ADMIN") return "/admin-dashboard";
+    if (role === "ADMIN") return adminDashboardPath(user?.email);
     if (role === "PARTNER") return "/partner-dashboard";
     return "/customer-dashboard";
   };
@@ -48,15 +45,6 @@ const Navbar = () => {
   const filteredNavItems = navItems
     .filter((item) => {
       if (config.navbar?.hideAllTabs) {
-        return false;
-      }
-      if (item.label === "Business Loans" && config.navbar?.hideBusinessLoans === true) {
-        return false;
-      }
-      if (item.label === "Credit Cards" && config.navbar?.hideCreditCard === true) {
-        return false;
-      }
-      if (item.label === "My Portfolio" && config.navbar?.hideMyPortfolio === true) {
         return false;
       }
       return true;
@@ -103,12 +91,6 @@ const Navbar = () => {
             </div>
             {!config.navbar?.hideAllTabs && (
               <div className="hidden sm:flex items-center gap-6">
-                {!config.navbar?.hideLoanIntelligence && (
-                  <Link to="/loan-intelligence" data-testid="topbar-loan-intelligence" className="hover:underline font-medium inline-flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Loan Intelligence
-                  </Link>
-                )}
                 <Link to="/about-us" className="hover:underline font-medium">About Us</Link>
                 <Link to="/careers" className="hover:underline font-medium">Careers</Link>
                 <Link to="/contact-us" className="hover:underline font-medium">Contact Us</Link>
@@ -117,10 +99,9 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20 flex h-14 items-center justify-between">
-          <Link to="/" className="flex flex-col items-center shrink-0 py-1">
-            <img src={theme === "dark" ? darkIcon : lightIcon} alt="CreduPe" className="h-14 w-auto object-contain" />
-
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20 flex h-[72px] items-center justify-between">
+          <Link to="/" className="flex items-center shrink-0">
+            <img src={theme === "dark" ? darkIcon : lightIcon} alt="CreduPe" className="h-20 w-auto object-contain" />
           </Link>
 
           <nav className="hidden xl:flex items-center gap-0.5 mx-4">
@@ -237,6 +218,8 @@ const Navbar = () => {
               return (
                 <div key={item.label}>
                   <button
+                    onClick={() => { if (item.href) { setMobileOpen(false); navigate(item.href); } }}
+                    data-testid={`mobile-nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
                     className="flex items-center gap-3 w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
                   >
                     <Icon className="w-4 h-4 text-muted-foreground" />
