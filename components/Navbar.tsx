@@ -99,10 +99,9 @@ const Navbar = () => {
           </div>
         </div>
 
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20 flex h-14 items-center justify-between">
-          <Link to="/" className="flex flex-col items-center shrink-0 py-1">
-            <img src={theme === "dark" ? darkIcon : lightIcon} alt="CreduPe" className="h-14 w-auto object-contain" />
-
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12 lg:px-20 flex h-[72px] items-center justify-between">
+          <Link to="/" className="flex items-center shrink-0">
+            <img src={theme === "dark" ? darkIcon : lightIcon} alt="CreduPe" className="h-20 w-auto object-contain" />
           </Link>
 
           <nav className="hidden xl:flex items-center gap-0.5 mx-4">

@@ -157,6 +157,17 @@ export interface Paged<T> {
 // Set to false to use the real NestJS/Hono backend endpoints.
 const USE_PORTFOLIO_MOCK = true;
 
+import { ulDemo } from "./ul-demo";
+
+async function ulOrDemo<T>(call: () => Promise<T>, demoCall: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (e: any) {
+    if (e?.status === 404 || e?.status === 0) return demoCall();
+    throw e;
+  }
+}
+
 export const credupeApi = {
   get base() { return getApiBase(); },
   tokens: credupeTokens,
@@ -782,6 +793,39 @@ export const credupeApi = {
     documents() { return request<any>("GET", "/partner-program/documents"); },
     profile() { return request<any>("GET", "/partner-program/profile"); },
     requestChange(changes: any) { return request<any>("POST", "/partner-program/profile/change-request", { changes }); },
+  },
+
+  ul: {
+    purposes() { return ulOrDemo(() => request<any[]>("GET", "/ul/purposes", undefined, { auth: false }), () => ulDemo.purposes()); },
+    lenders() { return ulOrDemo(() => request<any[]>("GET", "/ul/lenders", undefined, { auth: false }), () => ulDemo.lenders()); },
+    consentText() { return ulOrDemo(() => request<{ version: string; text: string }>("GET", "/ul/consent-text", undefined, { auth: false }), () => ulDemo.consentText()); },
+    referral(code: string) { return ulOrDemo(() => request<{ partnerCode: string; businessName: string }>("GET", `/ul/referral/${encodeURIComponent(code)}`, undefined, { auth: false }), () => ulDemo.referral(code)); },
+    sendOtp(mobile: string) { return ulOrDemo(() => request<{ mobile: string; expiresInSec: number; resendAfterSec: number; devOtp?: string }>("POST", "/ul/otp/send", { mobile }, { auth: false }), () => ulDemo.sendOtp(mobile)); },
+    async verifyOtp(mobile: string, code: string, ref?: string | null) {
+      return ulOrDemo(
+        async () => {
+          const res = await request<any>("POST", "/ul/otp/verify", { mobile, code, ref }, { auth: false });
+          credupeTokens.set(res.accessToken, res.refreshToken);
+          return res;
+        },
+        () => ulDemo.verifyOtp(mobile, code),
+      );
+    },
+    createApplication(input: { purposeSlug?: string | null; ref?: string | null }) { return ulOrDemo(() => request<any>("POST", "/ul/applications", input), () => ulDemo.createApplication(input)); },
+    applications() { return ulOrDemo(() => request<any[]>("GET", "/ul/applications"), () => ulDemo.applications()); },
+    application(id: string) { return ulOrDemo(() => request<any>("GET", `/ul/applications/${id}`), () => ulDemo.application(id)); },
+    saveBasic(id: string, input: any) { return ulOrDemo(() => request<any>("PUT", `/ul/applications/${id}/basic`, input), () => ulDemo.saveBasic(id, input)); },
+    saveRequirement(id: string, input: any) { return ulOrDemo(() => request<any>("PUT", `/ul/applications/${id}/requirement`, input), () => ulDemo.saveRequirement(id, input)); },
+    bureau(id: string, consentTextVersion: string, continueWithoutScore = false) { return ulOrDemo(() => request<any>("POST", `/ul/applications/${id}/bureau`, { consent: true, consentTextVersion, continueWithoutScore }), () => ulDemo.bureau(id, consentTextVersion, continueWithoutScore)); },
+    select(id: string, offerId: string) { return ulOrDemo(() => request<any>("POST", `/ul/applications/${id}/select`, { offerId, shareConsent: true }), () => ulDemo.select(id, offerId)); },
+    withdraw(id: string) { return ulOrDemo(() => request<any>("POST", `/ul/applications/${id}/withdraw`, {}), () => ulDemo.withdraw()); },
+    dashboard() { return ulOrDemo(() => request<any>("GET", "/ul/dashboard"), () => ulDemo.dashboard()); },
+    lenderJourney(id: string) { return ulOrDemo(() => request<any>("GET", `/ul/applications/${id}/lender-journey`), () => ulDemo.lenderJourney()); },
+    saveLenderJourney(id: string, step: number, data: Record<string, unknown>) { return ulOrDemo(() => request<any>("PUT", `/ul/applications/${id}/lender-journey`, { step, data }), () => ulDemo.saveLenderJourney(id, step, data)); },
+    completeLenderJourney(id: string) { return ulOrDemo(() => request<any>("POST", `/ul/applications/${id}/lender-journey/complete`, {}), () => ulDemo.completeLenderJourney()); },
+    promo() { return ulOrDemo(() => request<any>("GET", "/ul/settings/promo", undefined, { auth: false }), () => ulDemo.promo()); },
+    amountRange() { return ulOrDemo(() => request<{ minAmountInr: number | null; maxAmountInr: number | null }>("GET", "/ul/amount-range", undefined, { auth: false }), () => ulDemo.amountRange()); },
+    trackReferral(token: string, visitor: string) { return ulOrDemo(() => request<any>("GET", `/ul/referral/${encodeURIComponent(token)}?track=1&v=${encodeURIComponent(visitor)}`, undefined, { auth: false }), () => ulDemo.trackReferral(token)); },
   },
 
   health() { return request<any>("GET", "/health", undefined, { auth: false }); },
