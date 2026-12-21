@@ -3,8 +3,8 @@ import DemoCredentials, { ADMIN_PARTNER_ACCOUNTS, CUSTOMER_ACCOUNT } from "@/com
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
 import { credupeApi, CredupeApiError } from "@/lib/credupe-api";
+import { adminDashboardPath } from "@/components/ul/ul-utils";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Mail, KeyRound, Eye, EyeOff, User, Phone } from "lucide-react";
@@ -95,18 +95,20 @@ const Login = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const resolveDashboardPath = async (role?: string, userEmail?: string | null) => {
+    if (role === "CUSTOMER") return "/customer-dashboard";
+    if (role === "PARTNER") return "/partner-dashboard";
+    if (role === "ADMIN") {
+      return credupeApi.ops.me()
+        .then((m) => adminDashboardPath(userEmail, m.adminRole))
+        .catch(() => adminDashboardPath(userEmail));
+    }
+    return "/";
+  };
+
   useEffect(() => {
     if (user) {
-      const role = user.user_metadata?.role;
-      if (role === "CUSTOMER") {
-        navigate("/customer-dashboard");
-      } else if (role === "PARTNER") {
-        navigate("/partner-dashboard");
-      } else if (role === "ADMIN") {
-        navigate("/admin-dashboard");
-      } else {
-        navigate("/");
-      }
+      resolveDashboardPath(user.user_metadata?.role, user.email).then((dest) => navigate(dest));
     }
   }, [user, navigate]);
 
@@ -132,93 +134,25 @@ const Login = () => {
             lastName: lastName || undefined,
             mobile: phone ? `+${phone.replace(/\D/g, "")}` : undefined,
           });
-          const role = res.user?.role;
-          if (role === "CUSTOMER") {
-            window.location.href = "/customer-dashboard";
-          } else if (role === "PARTNER") {
-            window.location.href = "/partner-dashboard";
-          } else if (role === "ADMIN") {
-            window.location.href = "/admin-dashboard";
-          } else {
-            window.location.href = "/";
-          }
+          window.location.href = await resolveDashboardPath(res.user?.role, res.user?.email ?? email);
           return;
-        } catch (e) {
-          if (e instanceof CredupeApiError && (e.status === 409 || e.status === 400)) {
-            setError(e.messages[0] || "Could not sign up");
-            setLoading(false);
-            return;
+        } catch (err) {
+          if (err instanceof CredupeApiError) {
+            setError(err.messages[0] || "Could not sign up");
+          } else {
+            setError("Connection error. Please check your network.");
           }
-          // fall through to Supabase
-        }
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: {
-              full_name: `${firstName} ${lastName}`.trim(),
-              phone,
-            },
-          },
-        });
-        if (error) {
-          setError(error.message);
-        } else {
-          setSuccessMsg("Check your email to verify your account before signing in.");
         }
       } else {
         try {
           const res = await credupeApi.auth.login(email, password);
-          const role = res.user?.role;
-          if (role === "CUSTOMER") {
-            window.location.href = "/customer-dashboard";
-          } else if (role === "PARTNER") {
-            window.location.href = "/partner-dashboard";
-          } else if (role === "ADMIN") {
-            window.location.href = "/admin-dashboard";
-          } else {
-            window.location.href = "/";
-          }
+          window.location.href = await resolveDashboardPath(res.user?.role, res.user?.email ?? email);
           return;
         } catch (d1Err) {
-          if (d1Err instanceof CredupeApiError && d1Err.status === 401) {
-            try {
-              const { data: supaData, error: supaErr } = await supabase.auth.signInWithPassword({ email, password });
-              if (supaErr) {
-                setError(d1Err.messages[0] || supaErr.message);
-              } else if (supaData?.user) {
-                const role = supaData.user.user_metadata?.role || "CUSTOMER";
-                if (role === "CUSTOMER") {
-                  window.location.href = "/customer-dashboard";
-                } else if (role === "PARTNER") {
-                  window.location.href = "/partner-dashboard";
-                } else if (role === "ADMIN") {
-                  window.location.href = "/admin-dashboard";
-                } else {
-                  window.location.href = "/";
-                }
-                return;
-              }
-            } catch (supaException) {
-              console.error("[supabase-login-exception]", supaException);
-              setError(d1Err.messages[0]);
-            }
-          } else if (d1Err instanceof CredupeApiError) {
-            setError(d1Err.messages[0] || "Could not log in");
+          if (d1Err instanceof CredupeApiError) {
+            setError(d1Err.messages[0] || "Invalid email or password");
           } else {
-            try {
-              const { data: supaData, error: supaErr } = await supabase.auth.signInWithPassword({ email, password });
-              if (supaErr) {
-                setError(supaErr.message);
-              } else if (supaData?.user) {
-                const role = supaData.user.user_metadata?.role || "CUSTOMER";
-                window.location.href = role === "CUSTOMER" ? "/customer-dashboard" : "/";
-                return;
-              }
-            } catch (e) {
-              setError("Connection error. Please check your network.");
-            }
+            setError("Connection error. Please check your network.");
           }
         }
       }
@@ -261,13 +195,10 @@ const Login = () => {
         navigate(`/reset-password?email=${encodeURIComponent(email)}`);
       }, 2000);
     } catch (err) {
-      const { error: supaErr } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (supaErr) {
-        setError(supaErr.message);
+      if (err instanceof CredupeApiError) {
+        setError(err.messages[0] || "Failed to send verification code.");
       } else {
-        setSuccessMsg("Password reset link sent to your email.");
+        setError("Connection error. Please check your network.");
       }
     } finally {
       setLoading(false);

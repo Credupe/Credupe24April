@@ -32,3 +32,11 @@ export const UL_STATUS_OPTIONS = [
   "REJECTED", "DISBURSED", "CUSTOMER_WITHDRAWN",
 ];
 export const humanize = (s?: string | null) => (s ? s.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) : "—");
+
+/** Resolves the dashboard route for an ADMIN user from `adminRole` or demo credential email. */
+export const adminDashboardPath = (email?: string | null, adminRole?: string | null): string => {
+  const e = email?.toLowerCase();
+  if (adminRole === "EMPLOYEE" || (!adminRole && e === "employee@credupe.local")) return "/employee-dashboard";
+  if (adminRole === "OPERATIONS" || (!adminRole && e === "ops@credupe.local")) return "/operations-dashboard";
+  return "/admin-dashboard";
+};

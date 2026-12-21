@@ -6,6 +6,7 @@ import SearchDialog from "@/components/SearchDialog";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useUIConfigStore } from "@/stores/uiConfigStore";
 import { useTheme } from "@/components/ThemeProvider";
+import { adminDashboardPath } from "@/components/ul/ul-utils";
 
 const lightIcon = "/assets/credupe-icon.png";
 const darkIcon = "/assets/credupe-icon-darkmode.png";
@@ -36,7 +37,7 @@ const Navbar = () => {
 
   const getDashboardHref = () => {
     const role = user?.user_metadata?.role;
-    if (role === "ADMIN") return "/admin-dashboard";
+    if (role === "ADMIN") return adminDashboardPath(user?.email);
     if (role === "PARTNER") return "/partner-dashboard";
     return "/customer-dashboard";
   };
